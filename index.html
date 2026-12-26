@@ -1,0 +1,1979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMW F10 · Panorama 在线体验 | BeamNG.drive</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 15px "Segoe UI","Microsoft YaHei UI",sans-serif;
+  background: #090b0f; color: #f4f6fa;
+  --line: #303640; --muted: #acb6c5; --panel: #14181e;
+  --tone: 255, 173, 81; --accent: rgb(var(--tone)); --band: 3%;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { min-width:1100px; max-width:1560px; margin:auto; padding:18px 3.5vw 72px }
+[id] { scroll-margin-top:76px }
+header,.brand,.status,nav,.buttons,.cluster-head,.cluster-meta,.cluster-footer,.check,#lamps-base label,#lamps-warnings label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px
+}
+header,.cluster-footer { justify-content:space-between }
+header { padding:0 0 15px }
+.brand { gap:16px }
+.m-stripes { display:flex; gap:2px; transform:skewX(-24deg); margin-left:7px }
+.m-stripes i { width:10px; height:30px; background:#55c0ff }
+.m-stripes i:nth-child(2) { background:#396fff }
+.m-stripes i:nth-child(3) { background:#ff4158 }
+h1 { margin:0; line-height:1; font-size:1.55rem; letter-spacing:-.045em }
+h1 span { font-style:italic }
+h1 small { display:block; margin-top:6px; color:var(--muted); font-size:.73rem; font-weight:500; letter-spacing:.19em }
+.status, .plain, #input-state, #result, .readings div { font-size:.86rem; color:var(--muted) }
+.status span { padding:0 12px; border-right:1px solid var(--line) }
+.status [data-state=on] { color:#81e0bd }
+.status [data-state=error], #mode[data-lock=true] { color:#ff939a }
+.status [data-state]::before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:currentColor; margin-right:7px; vertical-align:2px }
+nav { position:sticky; top:0; padding:9px 0; margin-bottom:16px; border-block:1px solid var(--line); background:#090b0ff5; z-index:4; gap:8px }
+a { color:#8ecaff; text-decoration:none; font-size:.9rem }
+nav a { color:#cdd6e2; padding:7px 10px }
+nav a:first-child { padding-left:0 }
+a:hover, summary:hover { color:var(--accent) }
+button.main-action { margin-left:auto; background:white; color:#13171e; border-color:white }
+button.main-action:hover:enabled { background:#cbd5df }
+button.stop { color:#ff9c9f; border-color:#86454a; background:#28191e }
+button.stop:hover:enabled { background:#52252c }
+section,details { border-radius:7px; background:var(--panel); border:1px solid var(--line); padding:17px; margin:0 0 12px; min-width:0 }
+details { padding:14px 18px }
+summary { cursor:pointer; font-weight:600; font-size:.98rem }
+details[open] > summary { margin-bottom:16px }
+.nested { margin:12px 0 0; background:#0e1117; padding:12px 14px }
+.nested summary { color:#cdd6e2; font-size:.9rem }
+h2 { margin:0; font-size:1.04rem; font-weight:600 }
+h3 { margin:18px 0 10px; font-size:.95rem; color:#d5dfec }
+.primary-grid { display:grid; grid-template-columns:1.87fr 1fr; gap:14px }
+.cluster {
+  position:relative; display:flex; flex-direction:column; justify-content:space-between;
+  background:
+    radial-gradient(ellipse at 50% 65%,rgba(var(--tone),.065),transparent 52%),
+    linear-gradient(180deg,#21262e,#11141a 15%,#0a0c10 68%,#13171c),
+    var(--panel);
+  overflow:hidden; isolation:isolate;
+}
+.cluster::before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.28;
+  background:repeating-linear-gradient(45deg,#000 0 2px,transparent 2px 5px),
+    repeating-linear-gradient(-45deg,#080a0c 0 3px,#242830 3px 6px);
+  mask:linear-gradient(transparent,black 22%,black 72%,transparent)
+}
+.cluster::after { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,#62c1ff,#2854ee 45%,#ed364c) }
+.cluster-head h2 { border-right:1px solid #46505f; padding-right:12px }
+.cluster-head select { margin-left:auto; width:auto; padding:5px; font-size:.84rem }
+.cluster-head .check { margin-top:0 }
+#mode { color:#e0e8f2; font-size:.88rem }
+.dials { display:grid; grid-template-columns:1fr 20% 1fr; justify-items:center; align-items:center; margin:auto 0; padding:12px 0 }
+.dial {
+  width:min(100%,clamp(255px,34vh,340px)); aspect-ratio:1; position:relative; isolation:isolate;
+  display:grid; text-align:center; place-content:center; border-radius:50%; container-type:inline-size;
+  background:conic-gradient(#41454c,#d4d9df 9%,#23272d 18%,#535960 32%,#afb7c4 41%,#343940 54%,#9ca2ab 72%,#282c36 78%,#838a93 90%,#41454c);
+  box-shadow:0 0 0 2px #030407,0 7px 16px #000b;
+  --sweep:0deg;
+}
+.dial::before,.dial::after,.scale,.needle { content:""; position:absolute; border-radius:50%; pointer-events:none }
+.dial::before {
+  inset:1.7%; z-index:-1; background:radial-gradient(circle at 50% 30%,#1d2229,#090b0d 80%);
+  box-shadow:inset 0 0 0 2px #050606,inset 0 0 22px #000
+}
+.dial::after {
+  inset:4.5%; background:conic-gradient(from 225deg,var(--accent) 0deg var(--sweep),#3a424a var(--sweep) 270deg,transparent 270deg);
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--band)),black calc(100% - var(--band) + 1px))
+}
+.scale,.needle { inset:0 }
+.scale b,.scale i { position:absolute; transform:rotate(var(--a)); inset:0 }
+.scale i::before { display:block; content:""; height:3%; width:.44%; margin:7.2% auto; background:#a5b1c1 }
+.scale .major::before { width:.74%; height:5%; background:#fff }
+.scale .red::before { background:#ff4949 }
+.scale b { z-index:1 }
+.scale b span { text-shadow:0 1px 3px #000,0 0 4px #000; display:block; transform:rotate(calc(-1 * var(--a))); margin:15% auto; color:#e0e4eb; font:600 4.65cqi Arial,sans-serif }
+.scale .red span { color:#ff6464 }
+.needle { transform:rotate(calc(var(--sweep) - 135deg)); filter:drop-shadow(0 0 5px rgba(var(--tone),.95)) }
+.needle::before { content:""; position:absolute; inset:6% 48.8% 73%; clip-path:polygon(45% 0,55% 0,100% 100%,0 100%); background:linear-gradient(90deg,var(--accent),white,var(--accent)) }
+:root[data-motion=on] .needle { transition:transform .36s cubic-bezier(.18,.8,.2,1) }
+.dial strong,#gear { font:italic 700 16cqi/1 "Segoe UI",sans-serif; letter-spacing:-.045em }
+.dial small { color:var(--muted); font-size:5cqi; margin-top:1.5cqi }
+.gear { text-align:center; display:grid; align-content:center; justify-items:center; gap:6px; font-size:.82rem; color:var(--muted) }
+.gear i { width:6px; height:14px }
+#drive-mode { color:var(--accent); text-transform:uppercase; font-size:clamp(1rem,1.36vw,1.32rem); font-style:italic; letter-spacing:.035em }
+#gear { color:white; font-size:3rem; margin:7px 0 }
+#shift { color:#ffcb6b }
+#cruise { color:#81e0bd }
+.cluster-meta { justify-content:center; gap:2.15vw; color:var(--muted); font-size:.87rem }
+.cluster-meta strong { color:#eef3fa; margin-left:7px }
+.cluster-footer { border-top:1px solid var(--line); margin-top:13px; padding-top:10px }
+.cluster-footer button { min-height:28px; padding:4px 10px; font-size:.8rem }
+body[data-stale=true] :is(.dials,.cluster-meta,.cluster-footer) { opacity:.38; filter:grayscale(1) }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px }
+#manual .grid { margin-top:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#manual label:has([name=driveMode]) { grid-column:1/-1 }
+label { color:var(--muted); display:flex; flex-direction:column; gap:6px; font-size:.88rem; min-width:0 }
+label.check,#lamps-base label,#lamps-warnings label { flex-direction:row; flex-wrap:nowrap; gap:6px }
+label.check { margin-top:10px }
+button,input,select { border:1px solid #404855; background:#202631; padding:7px 10px; border-radius:4px; color:#f4f7fa; font:inherit; min-width:0; max-width:100% }
+select,input[type=number] { width:100% }
+input[type=range],input[type=checkbox] { accent-color:var(--accent); margin:0 }
+input[type=range] { cursor:pointer; padding:0; min-height:22px; width:100% }
+.gauge-control { display:grid; gap:4px }
+button { cursor:pointer; min-height:36px; font-size:.89rem; font-weight:600; padding:7px 15px }
+button:hover:enabled { background:#364251 }
+button:disabled { opacity:.55; cursor:default }
+:focus-visible { outline:2px solid #95d1ff; outline-offset:3px }
+.buttons { gap:8px; margin-top:13px }
+#demo > .buttons { margin:0 }
+#demo h2 { margin-right:10px }
+#demo > .buttons a { margin-left:auto }
+#sweep .grid,#thresholds .grid { align-items:end }
+#thresholds .grid { margin-top:10px }
+.plain { margin:9px 0 0; line-height:1.6 }
+.plain:empty,#result:empty { display:none }
+#peaks { margin:0 }
+#result { position:fixed; z-index:5; bottom:16px; right:22px; margin:0; max-width:45vw; padding:11px 17px; border:1px solid #515e70; border-radius:6px; background:#1c2736; color:white; pointer-events:none; box-shadow:0 2px 12px #0007 }
+#lamp-test label,#language { margin-top:12px }
+#timeline { flex:1 }
+#music .grid { grid-template-columns:1fr 2fr 1fr; align-items:center }
+#options { border-bottom:1px solid var(--line); padding-bottom:14px }
+.readings { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:8px 18px }
+.readings h3 { margin:0 }
+.readings div { white-space:pre-line; line-height:1.8; overflow-wrap:anywhere }
+
+/* Panoramic instrument view */
+.horizon,.roundel,.m-badge,nav svg {display:none}
+h1 b {font-weight:inherit}
+:root[data-theme=panorama] {
+  --tone:80,216,255; --glow:#7762ff; --panel:#0b1423; --line:#25364c; --muted:#a8bbd1;
+  background:radial-gradient(ellipse at 35% 0,#13243b,transparent 60%),#040912;
+  background-attachment:fixed;
+  &[data-drive="4"] {--tone:255,116,64;--glow:#fa204b}
+  &[data-drive="5"] {--tone:255,64,83;--glow:#bd3efa}
+  &[data-drive="7"] {--tone:73,246,200;--glow:#0b95ff}
+  & nav {background:#06101ef2;border-top:0;box-shadow:0 12px 30px #03081450;padding-inline:12px;backdrop-filter:blur(15px)}
+  & nav a:hover {color:var(--accent);box-shadow:0 2px var(--accent)}
+  & h1 {font-size:1.7rem;letter-spacing:-.03em}
+  & h1 small {letter-spacing:.29em}
+  & :is(section,details) {background:linear-gradient(125deg,#111e31,#08101e);border-radius:13px}
+  & :is(input,select,button) {background:#112139;border-color:#324865;border-radius:6px}
+  & button:hover:enabled {background:#243c59;border-color:var(--accent)}
+  & button.stop {background:#341825;color:#ffb0b2;border-color:#753449}
+  & #manual-panel h2::before,& #demo h2::before {content:"";display:inline-block;background:var(--accent);width:3px;height:14px;margin-right:10px;transform:skew(-17deg);box-shadow:0 0 10px var(--accent)}
+  & .cluster {background:radial-gradient(ellipse at 50% 53%,rgba(var(--tone),.12),transparent 47%),linear-gradient(#0c1a2e,#040914 28%,#030712 72%,#0c192b);border-color:#364863}
+  & .cluster::before {background:repeating-linear-gradient(115deg,#789afa18 0 1px,transparent 1px 9px);mask:linear-gradient(90deg,black,transparent 35%,transparent 65%,black)}
+  & .cluster::after {background:linear-gradient(90deg,transparent,var(--accent),var(--glow),var(--accent),transparent);box-shadow:0 0 15px var(--accent)}
+  & .dials {display:block;position:relative;aspect-ratio:840/300;container-type:inline-size;padding:0;margin:auto 0;isolation:isolate}
+  & .horizon {position:absolute;display:block;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+  & #rails text {font:500 14px 'Segoe UI',sans-serif}
+  & .sweep-line {filter:drop-shadow(0 0 7px var(--accent))}
+  & .cursor {filter:drop-shadow(0 0 3px white)}
+  & .dial {position:absolute;width:28%;height:50%;top:25%;background:none;box-shadow:none;container-type:normal}
+  & .dial::before,& .dial::after,& .scale,& .needle,& .gear .m-stripes {display:none}
+  & #speed-dial {left:10.3%}
+  & #rpm-dial {right:10.3%}
+  & .dial strong {font:500 8.3cqi/1 'Segoe UI',sans-serif;letter-spacing:-.055em;text-shadow:0 0 23px rgba(var(--tone),.28)}
+  & #rpm-value {font-size:7.1cqi;line-height:1.17}
+  & .dial small {font-size:1.7cqi;letter-spacing:.16em;margin-top:.9cqi;color:#a7c3e1}
+  & .brand {gap:9px}
+  & .brand :is(.m-stripes,b) {display:none}
+  & .roundel {display:block;width:50px;height:50px}
+  & .m-badge {display:block;width:78px;margin-left:14px}
+  & h1 span {font-weight:500;letter-spacing:-.045em}
+  & nav a {display:inline-flex;align-items:center;gap:7px;padding-inline:7px}
+  & nav svg {display:block;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  & nav {background:linear-gradient(100deg,#12233d,#080f1d 72%);border-bottom-color:#3b526f}
+  & .gear {bottom:50%}
+  & #gear {font-size:5cqi}
+  & .rear-lights {filter:drop-shadow(0 0 3px red)}
+  & .cluster-meta strong {color:white}
+  & .cluster-meta span:not(:last-child)::before {content:'';display:inline-block;width:5px;height:10px;background:var(--accent);transform:skew(-18deg);margin-right:7px}
+  & #velocity text {font-size:13px}
+  & body[data-stale=true] .dash {animation:none!important}
+  & .gear #shift,& .gear #cruise {white-space:nowrap}
+  & #manual input[type=range] {appearance:none;background:transparent;border:none}
+  & #manual input[type=range]::-webkit-slider-runnable-track {height:4px;background:linear-gradient(90deg,var(--accent) var(--fill,0%),#34475e var(--fill,0%));border-radius:2px}
+  & #manual input[type=range]::-webkit-slider-thumb {appearance:none;width:5px;height:16px;margin-top:-6px;transform:skew(-12deg);background:white;box-shadow:0 0 7px var(--accent)}
+  & .gear {position:absolute;inset:0 36% 44%;align-content:center;gap:.38cqi;font-size:1.42cqi}
+  & #drive-mode {font:600 2cqi 'Segoe UI',sans-serif;letter-spacing:.15em}
+  & #gear {font:500 5.4cqi/1 'Segoe UI',sans-serif;margin:.55cqi 0}
+  & #shift,& #cruise {position:absolute;top:177%;background:#040a17;padding:2px 8px}
+  & #shift {right:52%}
+  & #cruise {left:52%}
+  & .cluster-meta {justify-content:space-evenly;gap:0}
+  & .cluster-meta strong {font-weight:500;font-size:1.05rem}
+  & .cluster-footer {padding-top:8px;margin-top:10px}
+  & #manual input[type=number] {font-size:1.14rem;background:#060f1d}
+  & input[type=range] {height:20px}
+  & #manual .grid {gap:10px 16px}
+  & #manual .buttons {margin-top:11px}
+  & #manual button {padding-inline:24px}
+  & #manual-panel {background:linear-gradient(135deg,#182943,#0b1424 65%)}
+  & .nested {background:#060f1c}
+  & :is(a,summary):hover {color:var(--accent)}
+  &[data-motion=on] .dash {animation:lane 1s linear infinite;animation-play-state:var(--moving,paused)}
+}
+@keyframes lane {to{stroke-dashoffset:-28}}
+
+#modes button svg {display:none}
+:root[data-theme=panorama] #modes button svg {display:block}
+/* Source selectors and drive mode shortcuts remain accessible in classic skins. */
+.global-actions,.mix-head,.field-top {display:flex;align-items:center;gap:10px}
+.mix-head,.field-top {justify-content:space-between}
+#mix-summary {color:var(--accent);font-size:.83rem}
+.field-top {margin-bottom:5px;min-height:21px}
+#manual .pin {border-radius:12px;font-size:12px;font-weight:500;line-height:18px;min-height:20px;padding:0 9px;color:#b5cade;background:#26384c;border:1px solid #405168}
+#manual .pin[aria-pressed=true] {color:var(--accent);background:rgba(var(--tone),.12);border-color:rgba(var(--tone),.54)}
+#manual .pin:hover {border-color:var(--accent)}
+#manual .channel:has([name=driveMode]) {grid-column:1/-1}
+#manual label:has([name=gearNumber]) {justify-content:space-between}
+#modes {display:grid;grid-template-columns: .82fr repeat(5,1fr);align-items:center;gap:10px;padding:9px 13px}
+#modes button,.mode-title {display:grid;text-align:left;gap:3px}
+#modes small,.mode-title strong {font:600 .75rem 'Segoe UI',sans-serif;letter-spacing:.13em}
+#modes small {color:#c1d3ec}
+.mode-title span {color:var(--muted);font-size:.88rem}
+#modes button[aria-pressed=true] {border-color:var(--accent)}
+:root[data-theme=panorama] {
+  --glow:#486aff;--line:#273548;--muted:#abbccf;
+  background:radial-gradient(ellipse at 40% -10%,rgba(var(--tone),.12),transparent 55%),
+    linear-gradient(117deg,#050a13 40%,#0f1827 80%,#060d19);background-attachment:fixed;
+  & body {max-width:1820px;padding:0 clamp(20px,2vw,44px) 72px;display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:18px}
+  & main {min-width:0}
+  & header {grid-column:1/-1;height:82px;flex-wrap:nowrap;padding:0 0 0 12px;gap:22px}
+  & header .status {margin-left:auto;gap:2px}
+  & header .status span {padding:0 10px}
+  & header .status a {margin-left:9px}
+  & .roundel {width:43px;height:43px}
+  & .m-badge {width:66px;margin-left:8px}
+  & h1 {font-size:1.48rem}
+  & h1 small {font-size:.67rem;letter-spacing:.21em}
+  & .global-actions button {height:36px;min-height:0;font-weight:500;white-space:nowrap;border-radius:22px;padding:0 16px}
+  & .global-actions button.main-action {color:#fff;border:1px solid rgba(var(--tone),.62);background:linear-gradient(100deg,rgba(var(--tone),.24),rgba(var(--tone),.04))}
+  & button.stop {color:#fdb5c0;background:#301a26;border-color:#633441}
+  & nav {position:sticky;top:12px;align-self:start;gap:4px;display:grid;padding:6px;background:linear-gradient(170deg,#1d2a3cb0,#080d19eb);border-radius:18px;border:1px solid #334255}
+  & nav a {display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.08em;color:#aebdd0;padding:12px 0;border-radius:12px}
+  & nav svg {stroke:currentColor;width:23px;height:23px}
+  & nav a:is(:hover,.selected) {color:var(--accent);box-shadow:inset 2px 0 var(--accent);background:linear-gradient(90deg,rgba(var(--tone),.19),transparent)}
+  & [id]{scroll-margin-top:16px}
+  & .primary-grid {grid-template-columns: minmax(0,2.08fr) minmax(368px,1fr);gap:16px}
+  & :is(section,details) {margin-bottom:16px;border:1px solid #334357;border-radius:18px;background:linear-gradient(123deg,#152237c9,#0b1320ed 80%);box-shadow:inset 0 1px #ffffff09,0 10px 30px #0002}
+  & .cluster {background:radial-gradient(ellipse at 50% 55%,rgba(var(--tone),.1),transparent 50%),linear-gradient(180deg,#111d2e,#02060e 24%,#02050e 72%,#0a1322);padding:15px 20px}
+  & .cluster::before {opacity:.4}
+  & .cluster::after {height:1px}
+  & #manual-panel {position:relative;padding:17px 19px;background:linear-gradient(146deg,rgba(var(--tone),.08),transparent 40%),linear-gradient(116deg,#142033,#0a121f)}
+  & .mix-head h2 {font-size:1.12rem}
+  & #manual .grid {margin-top:14px;gap:11px 20px}
+  & #manual .gauge-control {gap:0}
+  & .global-actions button.main-action:hover {color:#07111b;background:var(--accent)}
+  & #manual .pin[aria-pressed=true] {box-shadow:0 0 10px rgba(var(--tone),.16)}
+  & #manual .gauge-control input[type=number] {font:500 1.55rem/1 'Segoe UI',sans-serif;padding:0 0 2px;border:none;background:none;letter-spacing:.01em}
+  & #manual input[type=range] {height:16px;min-height:16px}
+  & #manual input[type=range]::-webkit-slider-runnable-track {height:3px}
+  & #manual input[type=range]::-webkit-slider-thumb {height:13px;width:4px;margin-top:-5px}
+  & #manual :is(select,[name=gearNumber]) {font-size:.95rem;height:35px;background:#060d19aa;border:1px solid #34465a}
+  & #manual .buttons {flex-wrap:nowrap;gap:12px;margin-top:15px}
+  & #manual button[type=submit] {font-weight:600;font-size:.84rem;background:linear-gradient(110deg,#f7fcff,#b8cbdf);white-space:nowrap;padding-inline:16px;border-radius:20px}
+  & #input-state {font-size:.8rem}
+  & .field-top {margin-bottom:3px}
+  & .cluster-head select {background:#0c1524;border:1px solid #30475e;border-radius:20px;padding-inline:12px}
+  & .cluster-footer button {background:transparent;color:var(--muted);border:0}
+  & #modes {padding:0;background:none;box-shadow:none;border:none;gap:12px;grid-template-columns:112px repeat(5,1fr)}
+  & .mode-title {padding-left:6px;gap:6px}
+  & .mode-title strong {color:var(--accent);font-size:.9rem}
+  & #modes button {--tint:#9cadc9;position:relative;height:clamp(78px,9.8vh,112px);overflow:hidden;isolation:isolate;align-content:center;padding-left:17px;border:1px solid #ffffff24;border-radius:13px;transition:border-color .2s;background:linear-gradient(115deg,#0a1323 12%,color-mix(in srgb,var(--tint) 24%,#040a18))}
+  & #modes button svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:var(--tint)}
+  & #modes button span {font-size:1.03rem;font-weight:600;text-shadow:0 1px 5px #000}
+  & #modes button small {color:white;opacity:.82;font-size:.69rem}
+  & #modes [data-preset="2"] {--tint:#62d8ff}
+  & #modes [data-preset="4"] {--tint:#ff8437}
+  & #modes [data-preset="5"] {--tint:#ff385e}
+  & #modes [data-preset="7"] {--tint:#49f9bf}
+  & #modes button:is(:hover,[aria-pressed=true]) {border-color:var(--tint);box-shadow:inset 0 -2px var(--tint),0 0 16px color-mix(in srgb,var(--tint) 15%,transparent)}
+  & #modes button[aria-pressed=true]::after {content:'✓';position:absolute;top:7px;right:10px;font-size:12px;color:white}
+  & #demo > .buttons button {border-color:#344358;background:linear-gradient(110deg,#1e2e43,#111c2c);border-radius:10px;font-weight:500;padding-inline:12px}
+  & #demo > .buttons button:hover {border-color:var(--accent)}
+  & details:not(.nested)>summary {font-size:1.07rem;letter-spacing:.06em;padding:4px 2px}
+  & .nested {margin-bottom:0;border-radius:10px;background:#080f1cbf}
+  & summary::marker {color:var(--accent)}
+  & .cluster-meta {gap:10px}
+  @media(max-width:1250px){
+    & header .status span:nth-child(3) {display:none}
+    & body {grid-template-columns:64px minmax(0,1fr);column-gap:10px}
+    & .primary-grid {gap:10px}
+  }
+}
+
+</style>
+<style>
+nav,.status>*:not(#telemetry),main>#modes~*,.cluster-footer button,button.stop {display:none!important}
+main {grid-column:1/-1}
+body {padding-top:1vh}
+header {margin-bottom:1vh}
+</style>
+<style>
+html:root[data-theme] body {min-width:0;display:block;max-width:1640px;padding:0 clamp(12px,2.4vw,42px) 24px}
+html:root[data-theme] header{height:auto;min-height:78px;padding:14px 0;gap:12px;flex-wrap:wrap;margin:0}
+html:root[data-theme] .status #telemetry{font-size:14px;padding:0}
+html:root[data-theme] #manual button[type=submit]{color:#091322}
+html:root[data-theme] #manual .pin{min-height:26px}
+html:root[data-theme] .cluster-head label{margin-left:auto}
+html:root[data-theme] #manual input[type=range]{height:23px;cursor:pointer}
+html:root[data-theme] #manual input[type=range]::-webkit-slider-thumb{width:10px;border-radius:3px}
+#tour{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #314059;padding:16px 2px;font-size:14px;line-height:1.65;color:#bccbe1}
+#tour b,#tour a{color:var(--accent)}
+#tour a{font-weight:600;white-space:nowrap;text-underline-offset:4px}
+#tour .links{display:flex;gap:22px}
+@media(max-width:1100px){
+ html:root[data-theme] main{display:flex;flex-direction:column}
+ html:root[data-theme] .primary-grid{display:contents}
+ html:root[data-theme] #modes{order:1;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ html:root[data-theme] #manual-panel{order:2}
+ html:root[data-theme] #modes .mode-title{display:none}
+ html:root[data-theme] #modes button{height:64px;min-width:0;padding:6px;align-content:center;text-align:center}
+ html:root[data-theme] #modes small{font-size:11px;letter-spacing:.04em}
+ html:root[data-theme] .cluster{padding:14px;min-width:0}
+ html:root[data-theme] .dials{width:100%;max-width:800px;margin:auto}
+ html:root[data-theme] .gauge-control{min-width:0}
+ html:root[data-theme] #manual-panel{padding:14px}
+ html:root[data-theme] #manual input[type=range]{height:28px}
+}
+@media(max-width:680px){
+ html:root[data-theme] header{display:grid;grid-template-columns:1fr auto;gap:8px;min-height:0}
+ html:root[data-theme] header .status{grid-row:2;grid-column:1/-1;margin:0}
+ html:root[data-theme] header .roundel{width:30px;height:30px}
+ html:root[data-theme] header .m-badge{width:39px;margin-left:0}
+ html:root[data-theme] header h1{font-size:15px}
+ html:root[data-theme] header h1 small{font-size:9px;letter-spacing:.02em}
+ html:root[data-theme] header .brand{gap:5px}
+ html:root[data-theme] header .global-actions button{padding:0 11px;font-size:12px}
+ html:root[data-theme] #modes button{padding:0 1px;height:54px;font-size:12px}
+ html:root[data-theme] #modes small{font-size:9px;letter-spacing:0}
+ html:root[data-theme] #modes{gap:4px}
+ html:root[data-theme] #modes button::after{display:none}
+ html:root[data-theme] #modes button small{letter-spacing:0;font-size:9px}
+ html:root[data-theme] .cluster{padding:12px 9px}
+ html:root[data-theme] .cluster-head{font-size:12px;gap:6px}
+ html:root[data-theme] .cluster-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12px}
+ html:root[data-theme] .cluster-meta strong{font-size:14px}
+ html:root[data-theme] .cluster-footer .plain{font-size:11px;line-height:1.5}
+ html:root[data-theme] #manual .grid{gap:10px}
+ html:root[data-theme] .field-top{gap:2px}
+ html:root[data-theme] .field-top label{font-size:12px}
+ html:root[data-theme] #manual .pin{min-width:0;padding:3px 7px;font-size:11px}
+ html:root[data-theme] #manual-panel{padding:12px}
+ html:root[data-theme] .cluster h2,html:root[data-theme] #manual-panel h2{font-size:15px}
+ html:root[data-theme] #manual select{padding-inline:4px}
+ html:root[data-theme] .dials{margin:10px auto}
+ html:root[data-theme] #drive-mode{font-size:2.55cqi}
+ html:root[data-theme] .dial small{font-size:2.25cqi}
+ html:root[data-theme] .gear{font-size:2cqi}
+ html:root[data-theme] #gear{font-size:6cqi}
+ html:root[data-theme] #manual .buttons{flex-wrap:wrap}
+}
+@media(max-width:380px){
+ html:root[data-theme] #modes button{font-size:10px}
+ html:root[data-theme] #modes button small{font-size:8px}
+ html:root[data-theme] .brand .m-badge{display:none}
+ html:root[data-theme] .field-top label{font-size:11px}
+}
+</style></head>
+<body data-stale="true">
+<header>
+  <div class="brand">
+    <svg class="roundel" aria-label="BMW" role="img" viewBox="-50 -50 100 100">
+      <circle r="48" fill="#050a10" stroke="white" stroke-width="2.6"/>
+      <circle r="31" fill="#fff"/>
+      <path d="M0 0H-30A30 30 0 0 1 0-30ZM0 0H30A30 30 0 0 1 0 30Z" fill="#1488d6"/>
+      <g font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+        <text y="-33" transform="rotate(-46)">B</text><text y="-33">M</text><text y="-33" transform="rotate(46)">W</text>
+      </g>
+    </svg>
+    <svg class="m-badge" viewBox="0 0 98 35" aria-label="BMW M" role="img">
+      <path fill="#69cbff" d="M0 35 20 0H32L12 35Z"/><path fill="#1763eb" d="M13 35 33 0H45L25 35Z"/>
+      <path fill="#ff2543" d="M26 35 46 0H58L38 35Z"/>
+      <path fill="white" d="M39 35 59 0H72V18L83 0H97V35H86V14L74 35H62V15L50 35Z"/>
+    </svg><span class="m-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+    <h1><span><b>M </b>Performance</span><small>BMW F10 仪表控制台</small></h1>
+  </div>
+  <div class="status">
+    <span id="telemetry">正在加载演示</span><span id="can">CAN —</span>
+    <span>仪表 IP <code id="instrument-ip">—</code></span><a href="/">原版界面 ↗</a>
+  </div>
+  <div class="global-actions"><button type="button" class="main-action" data-action="live">全部跟随游戏</button>
+  <button data-action="stop" class="stop">停止演示</button>
+  </div>
+</header>
+<nav aria-label="仪表操作">
+  <a href="#manual-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H10M14 6H21M3 17H13M17 17H21M10 3V9H14V3ZM13 14V20H17V14Z"/></svg>仪表</a><a href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18A10 10 0 1 1 21 18M12 14L18 8M11 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>演示</a><a href="#lighting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5Q1 5 2 12T13 19ZM16 7H22M16 12H22M16 17H22"/></svg>灯光</a>
+  <a href="#mapping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H10V10H4ZM14 14H20V20H14ZM10 7H17V14M14 17H7V10"/></svg>规则</a><a href="#settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 7 4H17L21 12 17 20H7ZM8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/></svg>设置</a><a href="#diagnostics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H7L10 4 14 20 17 12H22"/></svg>诊断</a>
+</nav>
+<main>
+<div class="primary-grid">
+<section class="cluster" aria-labelledby="live-title">
+  <div class="cluster-head"><h2 id="live-title">仪表目标</h2><strong id="mode">等待数据</strong>
+    <label class="check"><input id="motion" type="checkbox" checked>动效</label>
+  </div>
+  <div class="dials">
+    <svg class="horizon" viewBox="0 0 840 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="beam"><stop stop-color="var(--accent)"/><stop offset=".55" stop-color="var(--glow)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+        <linearGradient id="asphalt" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity="0"/><stop offset=".52" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></linearGradient>
+        <radialGradient id="halo"><stop stop-color="var(--accent)" stop-opacity=".48"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="420" cy="180" rx="410" ry="22" fill="url(#halo)"/>
+      <path d="M395 166H445L620 300H220Z" fill="url(#asphalt)"/>
+      <g id="lane" fill="none">
+        <path d="M392 173L227 294M377 174L120 294M351 174L13 272" stroke="var(--accent)" opacity=".25"/>
+        <path d="M382 177L183 294 215 294Z" fill="url(#asphalt)"/>
+      </g>
+      <use href="#lane" transform="translate(840) scale(-1 1)"/>
+      <path d="M392 174L250 277 M448 174L590 277" class="dash" stroke="var(--accent)" stroke-width="3" stroke-dasharray="12 16"/>
+      <ellipse cx="420" cy="247" rx="95" ry="11" fill="#02050c" opacity=".85"/>
+      <image href="data:image/webp;base64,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" x="348" y="154" width="144" height="110" style="filter:drop-shadow(0 6px 6px #000)"/>
+      <path class="rear-lights" d="M355 200L384 203 395 203M357 204L392 206M485 200L456 203 445 203M483 204L448 206" fill="none" stroke="#ff3545" stroke-width="1.3"/>
+      <text x="614" y="227" text-anchor="middle" fill="#96aac5" font-size="11" letter-spacing="1">刻度 × 1000</text>
+      <g id="rails"></g>
+    </svg>
+    <div class="dial" id="speed-dial">
+      <div class="scale"></div><div class="needle"></div><strong id="speed-value">—</strong><small>km/h</small>
+    </div>
+    <div class="gear">
+      <span class="m-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+      <strong id="drive-mode">—</strong><span id="source">—</span><strong id="gear">—</strong>
+      <span id="ignition">—</span>
+      <strong id="shift" hidden>换挡提示</strong><strong id="cruise" hidden>定速巡航</strong>
+    </div>
+    <div class="dial" id="rpm-dial">
+      <div class="scale"></div><div class="needle"></div><strong id="rpm-value">—</strong><small>rpm</small>
+    </div>
+  </div>
+  <div class="cluster-meta">
+    <span>机油温度<strong id="oil">—</strong></span><span>油量<strong id="fuel">—</strong></span>
+    <span>背光<strong id="brightness">—</strong></span><span id="stability">DSC —</span>
+  </div>
+  <div class="cluster-footer"><p class="plain" id="peaks">单趟峰值 —</p><button data-action="clear-peaks">清零峰值</button></div>
+</section>
+<section id="manual-panel" aria-labelledby="manual-title">
+  <div class="mix-head"><h2 id="manual-title">联动控制</h2><span id="mix-summary">等待连接</span></div>
+  <form id="manual">
+    <div class="grid">
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-speed">车速 km/h</label><button type="button" class="pin" data-pin="speed" aria-pressed="false" aria-label="车速来源">游戏</button></div><input name="speed" id="manual-speed" type="number" min="0" max="300" required></div><input type="range" data-gauge="speed" aria-label="车速滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-rpm">转速 rpm</label><button type="button" class="pin" data-pin="rpm" aria-pressed="false" aria-label="转速来源">游戏</button></div><input name="rpm" id="manual-rpm" type="number" min="0" max="10000" required></div><input type="range" data-gauge="rpm" aria-label="转速滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-oil">机油温度 °C</label><button type="button" class="pin" data-pin="oil" aria-pressed="false" aria-label="机油温度来源">游戏</button></div><input name="oil" id="manual-oil" type="number" min="-40" max="200" required></div><input type="range" data-gauge="oil" aria-label="机油温度滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-fuel">油量 %</label><button type="button" class="pin" data-pin="fuel" aria-pressed="false" aria-label="油量来源">游戏</button></div><input name="fuel" id="manual-fuel" type="number" min="0" max="100" required></div><input type="range" data-gauge="fuel" aria-label="油量滑块"></div>
+      <div class="channel"><div class="field-top"><label for="manual-gear">挡位显示</label><button type="button" class="pin" data-pin="gear" aria-pressed="false" aria-label="挡位来源">游戏</button></div><select name="gear" id="manual-gear">
+        <option value="0">隐藏挡位</option><option value="11" selected>P</option><option value="12">R</option>
+        <option value="13">N</option><option value="14">D</option><option value="15">S</option>
+        <option value="1">M1</option><option value="2">M2</option><option value="3">M3</option><option value="4">M4</option>
+        <option value="5">M5</option><option value="6">M6</option><option value="7">M7</option><option value="8">M8</option>
+        <option value="9">M9</option>
+      </select></div>
+      <label>D / S 挡编号 · 0 隐藏<input name="gearNumber" type="number" min="0" max="9" value="0" required></label>
+      <div class="channel"><div class="field-top"><label id="mode-label">驾驶模式</label><button type="button" class="pin" data-pin="driveMode" aria-pressed="false" aria-label="驾驶模式来源">游戏</button></div><select name="driveMode">
+        <option value="0">隐藏</option><option value="1">Traction</option>
+        <option value="2" selected>Comfort</option><option value="4">Sport</option>
+        <option value="5">Sport+</option><option value="6">DSC off</option><option value="7">Eco Pro</option>
+      </select></div>
+    </div>
+    <div class="buttons">
+      <button type="submit">全部手动</button><span id="input-state">控制来源 —</span>
+
+    </div>
+  </form>
+
+</section>
+</div>
+<section id="modes" aria-label="驾驶模式快捷选择">
+  <div class="mode-title"><strong>MY MODES</strong><span>驾驶模式</span></div>
+  <button data-preset="auto"><span>游戏联动</span><small>AUTO</small></button>
+  <button data-preset="2"><span>舒适</span><small>COMFORT</small></button>
+  <button data-preset="4"><span>运动</span><small>SPORT</small></button>
+  <button data-preset="5"><span>运动增强</span><small>SPORT+</small></button>
+  <button data-preset="7"><span>节能</span><small>ECO PRO</small></button>
+</section>
+<section id="demo" aria-labelledby="test-title">
+  <div class="buttons">
+    <h2 id="test-title">仪表演示</h2>
+    <button data-action="selftest">点火自检</button>
+    <button data-action="sweep">扫表</button>
+    <button data-action="calibrate">三点校表</button>
+    <button data-action="replay">回放 10 秒</button>
+    <button data-action="drive">模拟驾驶</button>
+    <button data-action="tree">经典圣诞树 · 14 s</button>
+    <a href="#music">音乐与灯光秀 →</a>
+  </div>
+  <details class="nested" id="sweep"><summary>扫表预设</summary>
+    <div class="grid">
+      <label>曲线<select id="curve"><option value="0">经典</option><option value="1">同步</option><option value="2">交错</option></select></label>
+      <label>时长 ms<input type="number" id="duration" min="2000" max="8000" step="100" value="3600" required></label>
+      <label>幅度 %<input type="number" id="amplitude" min="30" max="100" value="90" required></label>
+      <button id="reset-sweep">恢复经典扫表</button><button data-action="sweep">应用并扫表</button>
+    </div>
+    <p class="plain">仅本次手动演示使用。自动开机自检沿用仪表设置。</p>
+  </details>
+  <details class="nested" id="music">
+    <summary>音乐跳针与圣诞树灯光秀</summary>
+    <div class="grid">
+      <label>演出方式<select id="music-mode">
+        <option value="stereo">音乐跳针 · 左右声道</option><option value="mirror">音乐跳针 · 双针镜像</option>
+        <option value="show">圣诞树 · 随歌</option><option value="score">圣诞树 · 专属编舞</option>
+      </select></label>
+      <label id="file-label">本地音频<input type="file" id="music-file" accept="audio/*"></label>
+      <label id="gain-label">灵敏度<input type="range" id="music-gain" min="1" max="8" value="3"></label>
+    </div>
+    <audio id="music-audio" preload="metadata"></audio>
+    <div class="buttons"><button id="music-play">播放</button><button id="music-stop" class="stop">停止</button>
+      <input type="range" aria-label="播放进度" id="timeline" disabled value="0" min="0" max="1" step="0.1"><output id="position">0:00</output>
+    </div>
+    <p class="plain" id="music-info"></p><p class="plain" id="music-state" role="status"></p>
+  </details>
+</section>
+<details id="lighting">
+  <summary>灯光开关</summary>
+  <div class="grid" id="lamps-base"></div>
+  <details class="nested"><summary>警告灯和小屏提示</summary>
+  <div class="grid" id="lamps-warnings"></div>
+  </details>
+  <div class="buttons"><button data-action="lamp-reset">恢复自动灯光</button></div>
+</details>
+<details id="mapping">
+  <summary>自动灯光与触发点</summary>
+  <form id="lamp-config">
+    <div class="grid" id="lamp-mapping"></div>
+    <p class="plain">最多 12 条。达到设定车速或转速时亮灯，低于设定值后熄灭。</p>
+    <div id="thresholds"></div>
+    <div class="buttons"><button type="button" id="add-threshold" disabled>添加触发点</button><button type="submit" id="save-lamp-config" disabled>保存灯光设置</button></div>
+  </form>
+  <p id="lamp-config-result" class="plain" role="status"></p>
+</details>
+<details id="settings-panel">
+  <summary>仪表设置</summary>
+  <form id="options" hidden>
+    <h3>驾驶联动 · 实验</h3>
+    <div class="grid">
+      <label class="check"><input type="checkbox" name="ignitionLink">点火与待机</label>
+      <label class="check"><input type="checkbox" name="followLights">亮度跟随近光</label>
+      <label class="check"><input type="checkbox" name="autoShift">按红线提示换挡</label>
+      <label class="check"><input type="checkbox" name="cruiseLink">巡航灯</label>
+    </div>
+    <label class="check"><input type="checkbox" name="legacyWarnings">兼容旧油压／电瓶映射（实际信号可能为高油温／停机，仅供对照）</label>
+    <details class="nested"><summary>CCE4 故障提示 · 实验</summary>
+      <p class="plain" id="fault-feed">等待 CCE4 数据。勾选允许联动。燃油车接通点火未启动时显示充电提示。</p>
+      <div class="grid" id="fault-bits"></div>
+    </details>
+    <div class="buttons"><button type="submit">保存驾驶联动</button></div>
+  </form>
+  <form id="settings">
+    <h3>全局量程与亮度</h3>
+    <div class="grid">
+      <label>车速上限 km/h<input name="speedMax" type="number" min="40" max="300" required></label>
+      <label>转速上限 rpm<input name="rpmMax" type="number" min="1000" max="10000" required></label>
+      <label>油温上限 °C<input name="oilMax" type="number" min="80" max="200" required></label>
+      <label>车速修正 %<input name="speedGain" type="number" min="70" max="130" required></label>
+      <label>转速修正 %<input name="rpmGain" type="number" min="70" max="130" required></label>
+      <label>油温修正 °C<input name="oilOffset" type="number" min="-30" max="30" required></label>
+      <label>油表空位 %<input name="fuelEmpty" type="number" min="0" max="30" required></label>
+      <label>油表满位 %<input name="fuelFull" type="number" min="70" max="100" required></label>
+      <label>换挡提示 rpm（0 关闭）<input name="shift" type="number" min="0" max="10000" required></label>
+      <label>白天亮度 %<input name="day" type="number" min="1" max="100" required></label>
+      <label>夜间亮度 %<input name="night" type="number" min="1" max="100" required></label>
+    </div>
+    <label class="check"><input name="metric" type="checkbox">开机自动应用公里和 L/100 km</label>
+    <h3>点火自检</h3>
+    <div class="grid">
+      <label>点火自检<select name="bootSequence">
+        <option value="0">关闭</option><option value="1">仅扫表</option><option value="2">灯检 + 扫表</option>
+      </select></label>
+      </div>
+    <details class="nested"><summary>高级设置与实验 CAN 功能</summary>
+    <div class="grid">
+    <label>转速编码<select name="rpmEncoding">
+        <option value="0">兼容：原版计数器（约 160 rpm/格）</option><option value="1">实验：16 位整字（不保留计数器）</option><option value="2">实验：12 位转速 + 4 位计数器</option>
+      </select></label>
+      <label>车速平滑<select name="speedSmoothing"><option value="0">关闭</option><option value="1">20 ms</option><option value="2">40 ms</option></select></label>
+      <label>转速平滑<select name="rpmSmoothing"><option value="0">关闭</option><option value="1">20 ms</option><option value="2">40 ms</option></select></label>
+      <label>指针刷新周期<select name="gaugePeriod">
+        <option value="40">40 ms（原版）</option><option value="33">33 ms</option>
+        <option value="25">25 ms</option><option value="20">20 ms</option><option value="10">10 ms（诊断）</option>
+      </select></label>
+      <label>0x2C4 报文<select name="dup2c4">
+        <option value="0">只发 MPG 帧</option><option value="1">只发水温帧</option><option value="2">两帧都发（诊断）</option>
+      </select></label>
+      <label>BC 按键脉宽 ms<input name="btnPulse" type="number" min="30" max="200" required></label>
+    </div>
+    <h3>EfficientDynamics</h3>
+    <div class="grid">
+      <label>ED 来源<select name="edMode">
+        <option value="0">关闭</option><option value="1">点亮（测试）</option><option value="2">跟随油门/刹车</option>
+      </select></label>
+    </div>
+    <p class="plain" id="ed-state">ED 状态 —</p>
+    <div class="buttons"><button type="button" data-action="ed-test">静态点亮 10 秒</button></div>
+    <h3>车门、引擎盖、后备箱</h3>
+    <div class="buttons">
+      <button type="button" data-lamp="引擎盖（CC 18）" data-lamp-on="1">引擎盖开</button>
+      <button type="button" data-lamp="引擎盖（CC 18）" data-lamp-on="0">引擎盖关</button>
+      <button type="button" data-lamp="后备箱（CC 19）" data-lamp-on="1">后备箱开</button>
+      <button type="button" data-lamp="后备箱（CC 19）" data-lamp-on="0">后备箱关</button>
+    </div>
+    <div class="grid">
+      <label>游戏联动<select name="openingsGame">
+        <option value="0">关闭（仅手动）</option><option value="1">引擎盖</option>
+        <option value="2">后备箱</option><option value="3">引擎盖 + 后备箱</option>
+      <option value="4">其它三门</option><option value="5">其它三门 + 引擎盖</option>
+        <option value="6">其它三门 + 后备箱</option><option value="7">全部开口</option></select></label>
+    </div>
+    <h3>胎压与 Auto Hold</h3>
+    <div class="grid">
+      <label class="check"><input name="tyreGlobal" type="checkbox">任一轮爆胎时同时点亮全局胎压 CC 142</label>
+      <label>各轮胎实验警告<select name="tyreIndividual"><option value="0">关闭</option><option value="1">启用</option></select></label>
+      <label>Auto Hold<select name="autoHoldMode">
+        <option value="0">关闭</option><option value="1">跟随游戏（CC 57）</option>
+        <option value="2">跟随游戏（CC 58）</option><option value="3">停车并踩刹车（模拟）</option>
+      </select></label>
+    </div>
+    <h3>启动静噪与网关保活</h3>
+    <label class="check"><input name="startupQuiet" type="checkbox">启动期清理台架无关的制动类提示</label>
+    <div class="grid" id="keepalive-list"></div>
+    <input type="hidden" name="keepAlive">
+    </details>
+    <div class="buttons">
+      <button type="submit">保存设置</button>
+      <button type="button" data-action="day">白天亮度</button>
+      <button type="button" data-action="night">夜间亮度</button>
+      <button type="button" data-action="metric-test">测试油耗单位</button>
+      <button type="button" data-action="metric-f3x">试切公里和 L/100 km</button>
+      <button type="button" data-action="imperial-test">试切英里和 mpg</button>
+    </div>
+  </form>
+  <form id="language">
+    <label>仪表语言码<input name="language" type="number" min="0" max="255" required></label>
+    <p class="plain">英文 2。中文候选 11 尚未在本表确认。</p>
+    <div class="buttons"><button name="save" value="0" type="submit">试发语言</button><button name="save" value="1" type="submit">保存为开机语言</button></div>
+  </form>
+<details class="nested" id="fuel-panel">
+  <summary>油表标定</summary>
+  <form id="fuel-curve">
+    <div class="grid">
+      <label>左侧空箱<input name="empty" type="number" min="0" max="12000" required></label>
+      <label>左侧半箱<input name="half" type="number" min="0" max="12000" required></label>
+      <label>左侧满箱<input name="full" type="number" min="0" max="12000" required></label>
+      <label>右侧空箱<input name="rightEmpty" type="number" min="0" max="12000" required></label>
+      <label>右侧半箱<input name="rightHalf" type="number" min="0" max="12000" required></label>
+      <label>右侧满箱<input name="rightFull" type="number" min="0" max="12000" required></label>
+      <label>正常油量报文<select name="format"><option value="1">F20 五字节</option><option value="2">6WA 六字节</option></select></label>
+    </div>
+    <div class="buttons"><button type="submit">保存油表标定</button></div>
+    <p class="plain">左右两侧分别保持单调。历史实测满位 1024、半位 4500，空位 9500 为外推值。</p>
+  </form>
+</details>
+</details>
+<details id="diagnostics"><summary>诊断与测试</summary>
+<div class="readings">
+  <h3>数据来源</h3><div id="sources"></div>
+  <h3>车辆信号</h3><div id="signals"></div>
+  <h3>仪表通信</h3><div id="communication"></div>
+</div>
+<p class="plain" id="can-detail"></p>
+<p class="plain" id="extra-state"></p>
+<p class="plain" id="units"></p>
+<details id="turn-quiet" class="nested">
+  <summary>实体转向静音</summary>
+  <p class="plain" id="turn-quiet-state" role="status">读取转向设置</p>
+  <div class="buttons">
+    <button data-action="turn-mute">关闭实体转向箭头和声音</button>
+    <button data-action="turn-restore">恢复实体转向</button>
+  </div>
+  <p class="plain">历史 A/B 试验均未保留箭头。仅供复核，每次持续 8 秒。</p>
+  <div class="buttons">
+    <button data-action="turn-trial-a">左转测试 A</button>
+    <button data-action="turn-trial-b">左转测试 B</button>
+    <button data-action="stop" class="stop">停止测试</button>
+  </div>
+</details>
+<details id="lamp-test" class="nested">
+  <summary>逐项灯光测试</summary>
+  <p class="plain">退出驾驶后测试。每项持续 12 秒，请查看实体仪表并记录结果。</p>
+  <label>测试项目<select id="lamp-case"></select></label>
+  <p class="plain" id="lamp-method"></p>
+  <div class="buttons">
+    <button id="lamp-run">测试选中的灯</button>
+    <button id="lamp-cancel" class="stop">结束本项</button>
+    <button id="lamp-next" type="button">下一个未记录</button>
+  </div>
+  <p class="plain" id="lamp-progress" role="status"></p>
+  <label>观察结果<select id="lamp-observation">
+    <option value="">未记录</option><option>独立指示灯亮</option><option>只有液晶提示</option>
+    <option>指示灯和液晶都响应</option><option>其他灯或图标变化</option><option>没反应</option><option>未能执行</option>
+  </select></label>
+  <label>备注（可选）<input id="lamp-note" maxlength="200" placeholder="例如：右侧黄色 ABS 图标"></label>
+  <div class="buttons"><button id="lamp-save">保存并继续</button><button id="lamp-export">导出结果 JSON</button></div>
+  <label>导入以前的灯光测试记录<input id="lamp-import" type="file" accept=".json,application/json"></label>
+  <p class="plain" id="lamp-saved" role="status"></p>
+</details>
+  <div class="buttons">
+    <button data-action="cruise-test">巡航灯实验 · 8 秒</button>
+    <button data-action="steering">方向盘 BC 单击</button>
+    <button data-action="steering-long">BC 长按 1.2 秒</button>
+    <button data-action="steering-burst">BC 连击 5 次</button>
+  </div>
+  <div class="buttons"><button data-action="drivetrain-clear">清除变速箱提示（测试）</button></div>
+</details>
+</main><footer id="tour">
+<div>先点 <b>运动增强</b> 换主题，再拖动 <b>车速</b> 滑块。点数值旁的「手动」恢复自动变化。<br>
+<span lang="en">Try Sport+, drag a slider, then tap 手动 to release it. Simulated data only.</span></div>
+<div class="links"><a href="https://github.com/Fry88888/BeamNG-BMW-F10-Cluster#readme">GitHub ↗</a>
+<a href="https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/latest">下载 / Download ↗</a></div>
+</footer>
+<p id="result" role="status"></p>
+<script>
+(() => {
+'use strict';
+const preview = {"speed": 124, "rpm": 4160, "oil": 94, "fuel": 62, "gear": 14, "gearNumber": 4, "driveMode": 2, "displayGearNumber": 4, "manualValues": {"speed": 124, "rpm": 4160, "oil": 94, "fuel": 62, "gear": 14, "gearNumber": 4, "driveMode": 2}, "gameValues": {"speed": 124, "rpm": 4160, "oil": 94, "fuel": 62, "gear": 14, "gearNumber": 4, "driveMode": 2}, "settings": {"speedMax": 260, "rpmMax": 8000, "oilMax": 170, "speedGain": 100, "rpmGain": 100, "oilOffset": 0, "fuelEmpty": 0, "fuelFull": 100, "shift": 0, "day": 90, "night": 50, "metric": 0, "bootSequence": 1, "dup2c4": 0, "btnPulse": 80, "gaugePeriod": 40, "rpmEncoding": 0, "edMode": 0, "openingsGame": 0, "tyreGlobal": 0, "autoHoldMode": 0, "startupQuiet": 0, "keepAlive": 0, "speedSmoothing": 0, "rpmSmoothing": 0, "tyreIndividual": 0}, "options": {"ignitionLink": 0, "followLights": 0, "autoShift": 0, "cruiseLink": 0, "legacyWarnings": 0, "faultMask": 0}, "fuelCalibration": {"empty": 9500, "half": 4500, "full": 1024, "rightEmpty": 9500, "rightHalf": 4500, "rightFull": 1024, "format": 1}, "ip": "192.0.2.10", "age": 45, "owner": "game", "driveModeSource": "game", "manualLocked": false, "tec": 0, "rec": 0, "flags": 0, "canTxResult": 0, "canTxAge": 2, "fuelOutput": {"rxAge": 135, "rx": []}, "mode": "idle", "metric": "sent", "gameWarningNames": [], "language": 2, "extraKind": "CCE4", "ignitionState": "running", "brightness": 78, "peakSpeed": 167, "peakRpm": 5260, "peakOil": 101, "extraOnline": true, "extraAge": 22, "extraValid": 127, "extraSeq": 22, "extraFlags": 1, "flagsKnown": 1, "openingsKnown": 3, "openings": 1, "tyresKnown": 1, "tyres": 0, "engineRunning": 1, "ignitionLevel": 2, "stabilityKnown": 1, "stability": 0, "faultsKnown": 5, "faults": 0, "quietTurn": true, "turnOutput": 0, "turnRequest": 2, "lampTest": -1, "startStopLampId": 48, "thresholds": [], "lamps": [{"id": 0, "name": "\u5c0f\u706f", "observed": "\u72ec\u7acb\u6307\u793a\u706f\u4eae"}, {"id": 1, "name": "\u8fdc\u5149"}], "lampSources": [{"name": "\u4fe1\u53f7 0", "target": -1}, {"name": "\u4fe1\u53f7 1", "target": -1}, {"name": "\u4fe1\u53f7 2", "target": -1}, {"name": "\u4fe1\u53f7 3", "target": -1}, {"name": "\u4fe1\u53f7 4", "target": -1}, {"name": "\u4fe1\u53f7 5", "target": -1}, {"name": "\u4fe1\u53f7 6", "target": -1}, {"name": "\u4fe1\u53f7 7", "target": -1}, {"name": "\u4fe1\u53f7 8", "target": -1}, {"name": "\u4fe1\u53f7 9", "target": -1}, {"name": "\u4fe1\u53f7 10", "target": -1}, {"name": "\u4fe1\u53f7 11", "target": -1}, {"name": "\u4fe1\u53f7 12", "target": -1}, {"name": "\u4fe1\u53f7 13", "target": -1}, {"name": "\u4fe1\u53f7 14", "target": -1}, {"name": "\u4fe1\u53f7 15", "target": -1}, {"name": "\u4fe1\u53f7 16", "target": -1}], "mixMask": 0, "appliedMix": 0};
+const startTime=performance.now();
+function model(){
+  const t=(performance.now()-startTime)/1000;
+  const game=preview.gameValues;
+  game.speed=Math.round(120+34*Math.sin(t*.36));
+  game.rpm=Math.round(4100+1000*Math.sin(t*.36));
+  const mask=preview.manualLocked?63:preview.mixMask;
+  for(const [key,bit] of Object.entries(mixBits)){
+    const value=(mask & bit)?preview.manualValues[key]:game[key];
+    preview[key]=value;
+  }
+  preview.driveModeSource=(mask & 32)?'manual':'game';
+  preview.displayGearNumber=[14,15].includes(preview.gear)?preview.gearNumber:0;
+  preview.peakSpeed=Math.max(preview.speed,preview.peakSpeed);
+  preview.peakRpm=Math.max(preview.rpm,preview.peakRpm);
+}
+const fetch = async (path,opts={}) => {
+  if(path === '/api/bench/gauges'){model();return Response.json(['speed','rpm','oil','fuel','gear','displayGearNumber'].map(k=>preview[k]))}
+  if(path === '/api/bench/status'){model();return Response.json(preview)}
+  const params=new URLSearchParams(opts.body);
+  if(path==='/api/bench/action' && params.get('action')==='live'){
+    Object.assign(preview,{mixMask:0,appliedMix:0,manualLocked:false,owner:'game'});
+    return new Response('OK');
+  }
+  if(!['/api/bench/manual','/api/bench/mix'].includes(path)) return new Response('',{status:403});
+  const input = Object.fromEntries([...params].map(([k,v])=>[k,Number(v)]));
+  const full=path.endsWith('/manual');
+  const mask=full?0:input.mask;
+  Object.assign(preview,{manualValues:input,mixMask:mask,appliedMix:mask,manualLocked:full,owner:full?'manual':'game'});
+  return new Response('OK');
+};
+
+const el = id => document.getElementById(id);
+const manualForm = el('manual');
+let manualPending;
+let manualInFlight;
+let manualTimer;
+let lastManualSend = 0;
+
+const mixBits={speed:1,rpm:2,oil:4,fuel:8,gear:16,gearNumber:16,driveMode:32};
+let selectedMask=0, fullControl=false, mixRevision=0;
+function queueManual(all=false) {
+  if (!manualForm.reportValidity()) return;
+  fullControl = all;
+  const params = new URLSearchParams(new FormData(manualForm));
+  if (!all) params.set('mask',selectedMask);
+  ++mixRevision;
+  manualPending = {url:all?'/api/bench/manual':'/api/bench/mix', body:params.toString()};
+  showPins();
+  if (lampDeviceStatus) paintReadings(lampDeviceStatus, mixRevision);
+  scheduleManual();
+}
+function scheduleManual() {
+  if (!manualPending || manualInFlight || manualTimer) return;
+  const delay = Math.max(0, 85 - (performance.now() - lastManualSend));
+  manualTimer = setTimeout(() => {
+    manualTimer = undefined;
+    const {url,body} = manualPending;
+    manualPending = undefined;
+    lastManualSend = performance.now();
+    manualInFlight = fetch(url, {method:'POST',
+      headers:{'X-CarCluster-Bench':'1','Content-Type':'application/x-www-form-urlencoded'}, body,
+      signal:AbortSignal.timeout(4000)
+    }).then(async response => {
+      if (!response.ok) throw Error(await response.text());
+      ++mixRevision;
+      dirty.delete('manual');
+    }).catch(error => {
+      ++mixRevision;
+      dirty.delete('manual');
+      el('result').textContent = `手动控制失败：${error.message}`;
+    })
+      .finally(() => { manualInFlight = undefined; scheduleManual(); });
+  }, delay);
+}
+const gaugeSliders = [...manualForm.querySelectorAll('input[data-gauge]')];
+const pins=[...manualForm.querySelectorAll('.pin')];
+const presets=[...document.querySelectorAll('[data-preset]')];
+const modeSelect=manualForm.elements.driveMode;
+modeSelect.id='manual-driveMode';
+el('mode-label').htmlFor=modeSelect.id;
+function showPins(){
+  const mask=fullControl?63:selectedMask;
+  for(const b of pins){
+    const pinned=!!(mask & mixBits[b.dataset.pin]);
+    b.setAttribute('aria-pressed',String(pinned));
+    b.textContent=pinned?'手动':'游戏';
+    b.title=pinned?'恢复此项游戏联动':'固定这一项，其他读数继续联动';
+  }
+  for(const b of presets){
+    b.setAttribute('aria-pressed',String(b.dataset.preset===((mask & 32)?modeSelect.value:'auto')));
+  }
+}
+function syncMix(s,live,revision){
+  const busy=manualPending || manualInFlight || manualTimer || revision!==mixRevision;
+  if(!busy){
+    selectedMask=s.mixMask || 0;
+    fullControl=!!s.manualLocked;
+    for(const [key,bit] of Object.entries(mixBits)){
+      const input=manualForm.elements.namedItem(key);
+      if(input===document.activeElement && input.type==='number') continue;
+      const value=fullControl || (selectedMask & bit) || !live ? s.manualValues[key] :
+        key==='gearNumber'?s.displayGearNumber:
+        bit<16 && s.owner==='game' ? (s.gameValues?.[key] ?? s[key]) : s[key];
+      if(value==null) continue;
+      const n=Math.round(Number(value));
+      if(input.type==='number'){
+        input.value=String(Math.max(Number(input.min),Math.min(Number(input.max),n)));
+      } else if([...input.options].some(o=>Number(o.value)===n)) input.value=String(n);
+    }
+    showPins();
+  }
+  const count=pins.filter(b=>b.getAttribute('aria-pressed')==='true').length;
+  el('mix-summary').textContent=fullControl?'全手动':count?'手动 '+count+' / 6':'全游戏联动';
+  el('input-state').textContent=fullControl?'点击手动标签，单项恢复游戏':
+    count && !s.appliedMix && !busy?'等待游戏或点火恢复':count?'点击手动标签，单项恢复游戏':'修改读数，只接管这一项';
+}
+function adjust(key){
+  if(!fullControl) selectedMask |= mixBits[key];
+  queueManual(fullControl);
+}
+for (const b of pins) b.addEventListener('click',()=>{
+  selectedMask=(fullControl?63:selectedMask)^mixBits[b.dataset.pin];
+  queueManual();
+});
+for(const b of presets) b.addEventListener('click',()=>{
+  if(b.dataset.preset==='auto'){
+    selectedMask=(fullControl?63:selectedMask)&~32;
+    queueManual();
+  } else {
+    modeSelect.value=b.dataset.preset;
+    adjust('driveMode');
+  }
+});
+for (const key of ['gear','gearNumber','driveMode'])
+  manualForm.elements[key].addEventListener('change',()=>adjust(key));
+for (const slider of gaugeSliders) {
+  const key=slider.dataset.gauge, number=manualForm.elements.namedItem(key);
+  slider.addEventListener('input',()=>{number.value=slider.value;adjust(key)});
+  number.addEventListener('input',()=>{if(number.value!=='')slider.value=number.value});
+  number.addEventListener('change',()=>adjust(key));
+}
+const modeNames = { idle:'实时显示', sweep:'扫表', tree:'灯光秀', calibrate:'三点校表', replay:'回放', drive:'模拟驾驶', music:'音乐跳针', selftest:'点火自检' };
+const driveModeNames = { 1:'Traction', 2:'Comfort', 4:'Sport', 5:'Sport+', 6:'DSC off', 7:'Eco Pro' };
+
+// Each mode has its own contour drawing in the same perspective.
+const contours=[
+  'M65 94 Q110 46 117 50T235 4',
+  'M45 96 Q77 19 125 51T235 6',
+  'M60 105 L133 55 178 52 239 -8',
+  'M82 112 L165 32 185 31 229 -12',
+  'M76 95 C90 8 166 89 233 -14'
+];
+presets.forEach((button,i)=>{
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 220 95');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  for(let j=-12;j<22;j++){
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',contours[i]);
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke','currentColor');
+    path.setAttribute('stroke-width',j===0?2:.85);
+    path.setAttribute('opacity',Math.max(.04,.92/(1+Math.abs(j)*.36)));
+    path.setAttribute('transform','translate('+(j*1.4)+' '+(j*2.6)+') rotate('+(j*1.4)+' 160 46)');
+    svg.append(path);
+  }
+  button.append(svg);
+});
+function highlightPanel(){
+  const links=[...document.querySelectorAll('nav a')];
+  const selected=links.find(a=>a.hash===location.hash)||links[0];
+  for(const a of links) a.classList.toggle('selected',a===selected);
+}
+addEventListener('hashchange',highlightPanel);
+highlightPanel();
+manualForm.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && event.target.type==='number'){
+    event.preventDefault();
+    event.target.blur();
+  }
+});
+
+const lampInputs = new Map();
+function showLamps(lamps) {
+  for (const lamp of lamps) {
+    const record = lampRecord(String(lamp.id));
+    if (unresponsive(String(lamp.id), lamp)) {
+      lampInputs.get(lamp.id)?.label.remove();
+      lampInputs.delete(lamp.id);
+      continue;
+    }
+    if (!lampInputs.has(lamp.id)) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      const text = document.createElement('span');
+      input.type = 'checkbox';
+      input.addEventListener('change', async () => {
+        input.disabled = true;
+        await send('/api/bench/lamp', {id:lamp.id, on:input.checked ? '1' : '0'});
+        input.disabled = false;
+        await status();
+      });
+      label.append(input, text);
+      el(lamp.candidate ? 'lamps-warnings' : 'lamps-base').append(label);
+      lampInputs.set(lamp.id, { label, input, text });
+    }
+    const {input, text} = lampInputs.get(lamp.id);
+    if (!input.disabled) input.checked = lamp.on;
+    text.textContent = lamp.name + (lamp.observed === '未验证' || !lamp.observed ? ' · 实验' : record?.result === '只有液晶提示' ? ' · 小屏' : '') +
+      (lamp.pending && lamp.on ? ' · 待发送' : lamp.override ? ' · 手动' : '');
+    text.title = record?.note || '';
+  }
+}
+const lampStorageKey = 'carcluster-lamp-test-9291408-01-v1';
+let lampRecords = {};
+try { lampRecords = JSON.parse(localStorage.getItem(lampStorageKey) || '{}') || {}; } catch {}
+const lampCases = new Map();
+let lampDeviceStatus;
+let lampBusy = false;
+let thresholdCount = 0;
+const maxThresholds = 12;
+
+function unresponsive(key, lamp) {
+  return key === 'start-stop' || lamp?.observed === '没反应' ||
+    lampCases.get(key)?.observation?.result === '没反应' || lampRecords[key]?.result === '没反应';
+}
+function targetSelect(value, allowOff, offLabel = '不联动') {
+  const select = document.createElement('select');
+  select.dataset.lampTarget = '';
+  if (allowOff) select.add(new Option(offLabel, '-1'));
+  for (const lamp of lampDeviceStatus.lamps) {
+    if (!unresponsive(String(lamp.id), lamp)) select.add(new Option(lamp.name + (lamp.observed === '未验证' || !lamp.observed ? ' · 实验' : ''), lamp.id));
+  }
+  if (value !== undefined && ![...select.options].some(option => option.value === String(value))) {
+    const old = new Option('旧设置（灯无反应）', value);
+    old.disabled = true;
+    select.add(old);
+  }
+  if (value !== undefined) select.value = value;
+  return select;
+}
+function labelFor(text, field) {
+  const label = document.createElement('label');
+  label.append(text, field);
+  return label;
+}
+function addThreshold(rule = {rpm:0, value:80}) {
+  if (thresholdCount >= maxThresholds) return;
+  const row = document.createElement('div');
+  row.className = 'grid';
+  const kind = document.createElement('select');
+  kind.add(new Option('车速（km/h）', '0'));
+  kind.add(new Option('转速（rpm）', '1'));
+  kind.value = rule.rpm;
+  const value = document.createElement('input');
+  value.type = 'number';
+  value.required = true;
+  value.min = 1;
+  value.value = rule.value;
+  const updateLimit = () => { value.max = kind.value === '1' ? 10000 : 300; };
+  kind.addEventListener('change', updateLimit);
+  updateLimit();
+  const target = targetSelect(rule.target, false);
+  const behavior = document.createElement('select');
+  behavior.add(new Option('常亮', 'steady'));
+  behavior.add(new Option('闪烁', 'blink'));
+  behavior.value = rule.blink ? 'blink' : 'steady';
+  const period = document.createElement('input');
+  period.type = 'number';
+  period.min = 500;
+  period.max = 5000;
+  period.step = 100;
+  period.required = true;
+  period.value = rule.periodMs ?? 1500;
+  const updatePeriod = () => { period.disabled = behavior.value !== 'blink'; };
+  behavior.addEventListener('change', updatePeriod);
+  updatePeriod();
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.textContent = '删除';
+  remove.addEventListener('click', () => {
+    row.remove();
+    --thresholdCount;
+    el('add-threshold').disabled = false;
+  });
+  row.append(labelFor('读数', kind), labelFor('达到', value), labelFor('指示灯', target), labelFor('效果', behavior),
+    labelFor('周期 ms', period), remove);
+  el('thresholds').append(row);
+  el('add-threshold').disabled = ++thresholdCount >= maxThresholds;
+}
+function loadLampConfig(s) {
+  if (el('lamp-mapping').childElementCount) return;
+  for (const source of s.lampSources) {
+    el('lamp-mapping').append(labelFor(source.name, targetSelect(source.target, true)));
+  }
+  for (const rule of s.thresholds) addThreshold(rule);
+  el('add-threshold').disabled = thresholdCount >= maxThresholds;
+  el('save-lamp-config').disabled = false;
+}
+el('add-threshold').addEventListener('click', () => addThreshold());
+el('lamp-config').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = el('save-lamp-config');
+  button.disabled = true;
+  const targets = Array.from(el('lamp-mapping').querySelectorAll('select'), field => Number(field.value));
+  const rules = Array.from(el('thresholds').children, row => {
+    const [rpm, value, target, behavior, period] = row.querySelectorAll('select, input');
+    return {rpm:Number(rpm.value), value:Number(value.value), target:Number(target.value),
+      blink:behavior.value === 'blink', periodMs:Number(period.value)};
+  });
+  try {
+    const response = await fetch('/api/bench/lamp-config', {method:'POST',
+      headers:{'X-CarCluster-Bench':'1', 'Content-Type':'application/json'}, body:JSON.stringify({targets,rules})});
+    if (!response.ok) throw Error(await response.text());
+    el('lamp-config-result').textContent = '已保存并应用';
+    await status();
+  } catch (error) { el('lamp-config-result').textContent = `保存失败：${error.message}`; }
+  finally { button.disabled = false; }
+});
+function lampRecord(key) {
+  return lampRecords[key] || lampCases.get(key)?.observation;
+}
+function loadLampCases(lamps, startStopLampId) {
+  if (lampCases.size || !lamps.length) return;
+  for (const lamp of lamps) {
+    lampCases.set(String(lamp.id), {name:lamp.name, id:lamp.id,
+      observation:lamp.observed && lamp.observed !== '未验证' ? {result:lamp.observed, note:lamp.observationNote || ''} : undefined,
+      method:lamp.candidate && lamp.checkControlId != null ? `Check Control 警告（CC ${lamp.checkControlId}）` : '原车状态报文'});
+  }
+  lampCases.set('start-stop', {name:'自动启停图标', id:startStopLampId,
+    method:'自动启停状态报文（在 6WA 仪表有公开记录，本表待验）'});
+  lampCases.set('ignition', {name:'通电时短暂亮灯', method:'手动观察：重上仪表 12 V，记录刚亮起、随后消失的图标。'});
+  lampCases.set('self-test', {name:'仪表菜单 02 System Test',
+    method:'手动观察：可记录先前「确认后立即退出」的结果。网页不会执行这项自检。'});
+  refreshLampCases();
+}
+function refreshLampCases() {
+  const select = el('lamp-case');
+  const previous = select.value;
+  select.replaceChildren();
+  for (const [key, item] of lampCases) {
+    if (!unresponsive(key)) select.add(new Option(item.name, key));
+  }
+  if ([...select.options].some(option => option.value === previous)) select.value = previous;
+  selectLampCase();
+}
+function selectLampCase() {
+  const key = el('lamp-case').value;
+  const item = lampCases.get(key);
+  el('lamp-method').textContent = item?.method ? item.method + (item.observation ? ' · 历史记录 ' + item.observation.result : ' · 未验证') : '';
+  el('lamp-observation').value = lampRecord(key)?.result || '';
+  el('lamp-note').value = lampRecord(key)?.note || '';
+  updateLampTest();
+}
+function updateLampTest() {
+  if (!lampCases.size || !lampDeviceStatus) return;
+  let completed = 0;
+  for (const option of el('lamp-case').options) {
+    const result = lampRecord(option.value)?.result;
+    option.textContent = lampCases.get(option.value).name + (result ? ` · ${result}` : '');
+    if (result) completed++;
+  }
+  const item = lampCases.get(el('lamp-case').value);
+  const active = lampDeviceStatus.lampTest >= 0;
+  const target = [...lampCases.values()].find(entry => entry.id === lampDeviceStatus.lampTest);
+  const driving = lampDeviceStatus.age >= 0 && lampDeviceStatus.age < 2000;
+  el('lamp-run').disabled = lampBusy || active || item?.id === undefined || driving;
+  el('lamp-cancel').disabled = lampBusy || !active;
+  el('lamp-case').disabled = el('lamp-next').disabled = lampBusy || active;
+  el('lamp-save').disabled = lampBusy;
+  el('lamp-progress').textContent = `已记录 ${completed}/${lampCases.size} 项` +
+    (active ? ` · 正在测试：${target?.name || '灯光'}` : driving ? ' · 请先退出驾驶' : ' · 等待测试');
+}
+async function commandLampTest(id) {
+  lampBusy = true;
+  updateLampTest();
+  try {
+    const response = await fetch('/api/bench/lamp-test', {method:'POST',
+      headers:{'X-CarCluster-Bench':'1'}, body:new URLSearchParams({id})});
+    if (!response.ok) throw Error(await response.text());
+    el('lamp-saved').textContent = id < 0 ? '测试已结束' : '命令已发送，请看实体仪表';
+    await status();
+    return true;
+  } catch (e) { el('lamp-saved').textContent = `操作未完成：${e.message}`; return false; }
+  finally { lampBusy = false; updateLampTest(); }
+}
+function nextLampCase() {
+  const list = [...el('lamp-case').options].map(option => option.value);
+  const index = list.indexOf(el('lamp-case').value);
+  const next = [...list.slice(index + 1), ...list.slice(0, index)].find(key => !lampRecord(key)?.result);
+  if (next === undefined) return;
+  el('lamp-case').value = next;
+  selectLampCase();
+}
+el('lamp-case').addEventListener('change', selectLampCase);
+el('lamp-run').addEventListener('click', () => commandLampTest(lampCases.get(el('lamp-case').value).id));
+el('lamp-cancel').addEventListener('click', () => commandLampTest(-1));
+el('lamp-next').addEventListener('click', nextLampCase);
+function refreshLampRecords() {
+  showLamps(lampDeviceStatus.lamps);
+  for (const select of el('lamp-config').querySelectorAll('[data-lamp-target]')) {
+    const updated = targetSelect(select.value, select.options[0]?.value === '-1', select.options[0]?.text);
+    const selected = updated.value;
+    select.replaceChildren(...updated.options);
+    select.value = selected;
+  }
+  refreshLampCases();
+}
+el('lamp-save').addEventListener('click', async () => {
+  const key = el('lamp-case').value;
+  const result = el('lamp-observation').value;
+  if (!result) { el('lamp-saved').textContent = '请选择实际看到的效果'; return; }
+  lampRecords[key] = {result, note:el('lamp-note').value.trim(), time:new Date().toISOString()};
+  let saved = true;
+  try { localStorage.setItem(lampStorageKey, JSON.stringify(lampRecords)); } catch { saved = false; }
+  const stillListed = !unresponsive(key);
+  if (lampDeviceStatus?.lampTest >= 0 && !await commandLampTest(-1)) return;
+  if (lampDeviceStatus) refreshLampRecords();
+  el('lamp-saved').textContent = saved ? '已保存效果' : '浏览器无法保存，请在关闭页面前导出';
+  if (stillListed) nextLampCase();
+  updateLampTest();
+});
+el('lamp-import').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    if (!lampCases.size) throw Error('请等页面读到仪表灯清单');
+    if (file.size > 65536) throw Error('文件超过 64 KB');
+    const data = JSON.parse(await file.text());
+    if (data.cluster !== '9291408-01' || !Array.isArray(data.tests)) throw Error('记录与本仪表不匹配');
+    const results = new Set([...el('lamp-observation').options].map(option => option.value).filter(Boolean));
+    let added = 0;
+    for (const entry of data.tests) {
+      if (!entry || typeof entry.key !== 'string' || !lampCases.has(entry.key) ||
+          !results.has(entry.result) || lampRecords[entry.key]?.result) continue;
+      lampRecords[entry.key] = {
+        result:entry.result,
+        note:typeof entry.note === 'string' ? entry.note.slice(0, 200) : '',
+        time:typeof entry.time === 'string' ? entry.time.slice(0, 40) : ''
+      };
+      ++added;
+    }
+    refreshLampRecords();
+    selectLampCase();
+    updateLampTest();
+    localStorage.setItem(lampStorageKey, JSON.stringify(lampRecords));
+    el('lamp-saved').textContent = `已导入 ${added} 项，已记录的项目继续保留`;
+  } catch (error) { el('lamp-saved').textContent = `导入记录失败：${error.message}`; }
+  finally { input.value = ''; }
+});
+el('lamp-export').addEventListener('click', () => {
+  const rows = [...lampCases].map(([key, item]) => ({
+    key, name:item.name, method:item.method, ...(lampRecord(key) || {result:'未记录'})}));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({cluster:'9291408-01', tests:rows}, null, 2)],
+    {type:'application/json'}));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'BMW-9291408-01-lamp-tests.json';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+function paintSlider(input) {
+  const fill=(+input.value - +input.min) / (+input.max - +input.min);
+  input.style.setProperty('--fill', (100 * (fill || 0)) + '%');
+}
+manualForm.addEventListener('input',()=>manualForm.querySelectorAll('input[type=range]').forEach(paintSlider));
+const prefs = 'panorama-offline-theme-v1';
+const root = document.documentElement;
+const ownerNames = {...modeNames, game:'游戏联动', idle:'待机', manual:'手动控制',
+  original:'原版手动控制', timeout:'游戏断流', lamp:'单灯测试', show:'随歌灯光秀'};
+const sources = {game:'游戏',held:'保持',default:'默认',manual:'手动',demo:'演示'};
+const ignitions = {off:'已断电',accessory:'附件供电',ready:'点火就绪',running:'运行中',
+  coast:'滑行',unknown:'点火未知',idle:'待机',timeout:'断流',manual:'手动',demo:'演示'};
+const faults = ['发动机','润滑／油温','蓄电池','水温','制动／过热','转向','DSC'];
+const positions = ['左前','右前','左后','右后'];
+const faultBoxes = faults.map(name => {
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  const label = labelFor(name, box);
+  label.className = 'check';
+  el('fault-bits').append(label);
+  return box;
+});
+function theme(mode) {
+  root.dataset.drive = String(mode || 2);
+  root.dataset.theme = 'panorama';
+  root.dataset.motion = el('motion').checked ? 'on' : 'off';
+}
+try {
+  const pref = JSON.parse(localStorage.getItem(prefs) || '{}');
+  el('motion').checked = pref.motion ?? !matchMedia('(prefers-reduced-motion: reduce)').matches;
+} catch {}
+theme(2);
+el('motion').addEventListener('change', () => {
+  theme(lampDeviceStatus?.driveMode);
+  try { localStorage.setItem(prefs, JSON.stringify({motion:el('motion').checked})); } catch {}
+});
+// Mirrored scales use the same live limits as the analog instruments.
+function rail(node, max, ratio) {
+  const rpm = node.id === 'rpm-dial';
+  const key = rpm ? 'rev' : 'velocity';
+  let g = el(key);
+  if (!g || g.dataset.max !== String(max)) {
+    const make = (parent,tag,attrs) => {
+      const item = document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for (const [k,v] of Object.entries(attrs)) item.setAttribute(k,v);
+      parent.append(item);
+      return item;
+    };
+    g?.remove();
+    g = make(el('rails'),'g',{id:key,'data-max':max});
+    const d = 'M116 264 L36 163 Q29 154 36 144 L112 40 Q119 30 132 30 H300';
+    const side = make(g,'g',rpm ? {transform:'translate(840) scale(-1 1)'} : {});
+    const base = make(side,'path',{d,fill:'none',stroke:'#283e58','stroke-width':9});
+    make(side,'path',{d,fill:'none',stroke:'url(#beam)','stroke-width':7,pathLength:1,class:'sweep-line'});
+    const span = base.getTotalLength();
+    const marker = t => base.getPointAtLength(span*t);
+    const count = rpm && max%1000===0 && max<=10000 ? max/1000
+      : !rpm && max%40===0 && max<=400 ? max/40 : !rpm && max===260 ? 13 : 8;
+    for(let i=0;i<=count*4;i++){
+      const t=i/(count*4), p=marker(t), q=marker(t+.001), r=marker(t-.001);
+      const len=Math.hypot(q.x-r.x,q.y-r.y)||1;
+      const x=(r.y-q.y)/len, y=(q.x-r.x)/len;
+      const tick=i%4===0 ? 16 : 10;
+      const color=rpm && t>=.85 ? '#ff5063' : tick===16 ? '#e0f4ff' : '#6b8da9';
+      make(side,'line',{x1:p.x+x*6,y1:p.y+y*6,x2:p.x+x*tick,y2:p.y+y*tick,stroke:color,'stroke-width':tick===16?2:1});
+      if (tick===16 && (count!==13 || (i%8===0 && i!==48) || i===52)) {
+        const tx=p.x+x*32;
+        make(g,'text',{x:rpm?840-tx:tx,y:p.y+y*32+5,fill:color,'text-anchor':'middle'}).textContent=
+          rpm ? +(max*t/1000).toFixed(1) : Math.round(max*t);
+      }
+    }
+    make(side,'circle',{r:4.5,fill:'white',class:'cursor'});
+    g.point = marker;
+  }
+  const c=g.point(ratio), cursor=g.querySelector('.cursor');
+  cursor.setAttribute('cx',c.x);cursor.setAttribute('cy',c.y);
+  g.querySelector('.sweep-line').style.strokeDasharray=ratio+' 2';
+}
+function dial(id, value, max) {
+  const node = el(id);
+  if (root.dataset.theme === 'panorama' && max > 0) rail(node,max,Math.max(0,Math.min(1,value/max)));
+  if (Number(node.dataset.max) !== max) {
+    const scale = node.querySelector('.scale');
+    scale.replaceChildren();
+    const rpm = id === 'rpm-dial';
+    const step = rpm ? 1000 : 20;
+    const major = max % step === 0 && max >= step * 5 ? max / step : 8;
+    for (let i = 0; i <= major * 5; ++i) {
+      const ratio = i / (major * 5);
+      const tick = document.createElement('i');
+      tick.style.setProperty('--a', `${270 * ratio - 135}deg`);
+      if (rpm && ratio >= .85) tick.classList.add('red');
+      scale.append(tick);
+      if (i % 5 !== 0) continue;
+      tick.classList.add('major');
+      const label = document.createElement('b');
+      label.style.cssText = tick.style.cssText;
+      label.className = tick.className;
+      label.append(document.createElement('span'));
+      label.firstChild.textContent = Math.round(ratio * max);
+      scale.append(label);
+    }
+    node.dataset.max = max;
+  }
+  node.style.setProperty('--sweep', `${Math.max(0, Math.min(1, value / max)) * 270}deg`);
+}
+const ageText = age => age >= 0 ? `${age} ms 前` : '未收到';
+const hex = n => n == null ? '—' : '0x' + n.toString(16).toUpperCase();
+const readSignal = (valid, state, bit, on='有', off='无') =>
+  !(valid & (1 << bit)) ? '未知' : (state & (1 << bit)) ? on : off;
+const gears = ['', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', '', 'P', 'R', 'N', 'D', 'S'];
+function inputText(name, values) {
+  if (!values) return name + ' —';
+  return `${name}　${Math.round(values.speed)} km/h · ${Math.round(values.rpm)} rpm · ${values.oil} °C · ${values.fuel}% · ${gears[values.gear] || '—'} · ${driveModeNames[values.driveMode] || '—'}`;
+}
+function diagnostics(s, bytes, ms) {
+  const fuel = s.fuelOutput || {};
+  const canError = s.busOff || s.tec || s.rec || s.canTxResult > 0;
+  const tx = s.canTxResult === 0 ? '成功' : s.canTxResult > 0 ? `失败 ${s.canTxResult}` : '未发送';
+  el('can').textContent = s.busOff ? 'CAN BUS_OFF' : canError ? `CAN 异常 · ${s.tec}/${s.rec}` :
+    fuel.rxAge >= 0 && fuel.rxAge < 2000 ? '收到 0x330' : '实体回传未确认';
+  el('can').dataset.state = canError ? 'error' : fuel.rxAge >= 0 && fuel.rxAge < 2000 ? 'on' : 'off';
+  el('can-detail').textContent = `CAN 错误计数　TEC ${s.tec} · REC ${s.rec} · EFLG ${hex(s.flags)}`;
+  el('communication').textContent = [
+    `最近发送 ${tx} (${ageText(s.canTxAge)}) · 0x330 回传 ${ageText(fuel.rxAge)}　${(fuel.rx || []).map(hex).join(' ')}`,
+    `油表发送原值　左 ${fuel.raw ?? '—'} · 右 ${fuel.rightRaw ?? '—'}　回传字节不代表针位`,
+    `固件 ELF ${s.appSha || '—'} · OTA ${s.appSlot || '—'}`,
+    `完整状态 ${bytes} B · 请求耗时 ${ms} ms · 设备空闲堆 ${s.heap ?? '—'} B`,
+  ].join('\n');
+  el('sources').textContent = [
+    `OutGauge ${ageText(s.age)} · ${s.extraKind || 'CCE'} ${ageText(s.extraAge)} · 序号 ${s.extraSeq ?? '—'} · 有效位 ${hex(s.extraValid)}`,
+    inputText('游戏',s.gameValues), inputText('手动',s.manualValues), inputText('目标',s),
+    'CC 请求 ' + (s.requestedWarnings || '—') + ' · 待发 ' + (s.pendingWarnings || '—') + ' · 已发 ' + (s.sentWarnings || '—')
+  ].join('\n');
+  const valid = s.extraOnline ? s.extraValid : 0;
+  const flag = (i,on,off) => readSignal(valid & 1 ? s.flagsKnown : 0, s.extraFlags, i, on, off);
+  const fault = i => readSignal(s.extraOnline ? s.faultsKnown : 0,s.faults,i,'故障','正常');
+  const cce4 = s.extraOnline && s.extraKind === 'CCE4';
+  el('fault-feed').textContent = (cce4
+    ? 'CCE4 已连接 · ' + faults.map((name,i) => name + ' ' + fault(i)).join(' · ')
+    : (s.extraOnline ? '当前 ' + s.extraKind : '未收到扩展数据') + '，七项故障联动需启用 CCE4 模组。')
+    + ' 未知表示车辆未提供故障信号。勾选蓄电池后，燃油车接通点火未启动也显示充电提示。';
+  const disable = readSignal(s.extraOnline ? s.stabilityKnown : 0,s.stability,0,'已关闭','启用');
+  el('stability').textContent = 'DSC ' + (fault(6) === '故障' ? '故障' :
+    flag(8,'介入') === '介入' ? '介入' : disable);
+  const openings = [...positions,'引擎盖','后备箱'].map((name,i) =>
+    name + ' ' + readSignal(s.extraOnline ? s.openingsKnown : 0,s.openings,i,'开','关'));
+  const tyres = positions.map((name,i) =>
+    name + ' ' + readSignal(s.extraOnline ? s.tyresKnown : 0,s.tyres,i,'爆胎','正常'));
+  el('signals').textContent = [
+    `配置 ${s.profile || '—'} · 会话 ${s.session || '—'} · ${['动力未知','汽油','柴油','纯电','混动'][s.powertrain] || '动力未知'} · ${['变速箱未知','自动','手动'][s.transmission] || '变速箱未知'} · 红线 ${s.redline || '—'} · 换挡阈值 ${s.shiftTarget || '关闭'}`,
+    `点火等级 ${valid & 16 && s.ignitionLevel <= 3 ? s.ignitionLevel : '未知'} · 发动机 ${valid & 32 ? ['停转','运行'][s.engineRunning] || '未知' : '未知'} · 巡航 ${flag(7,'开启','关闭')} · 目标 ${valid & 8 ? s.cruiseKmh + ' km/h' : '未知'}`,
+    `DSC ${disable} · DSC 介入 ${flag(8)} · ABS 介入 ${flag(12)} · TCS 介入 ${flag(9)}`,
+    '开口　' + openings.join(' · '), '轮胎　' + tyres.join(' · '),
+    '故障　' + faults.map((name,i) => name + ' ' + fault(i)).join(' · ')
+  ].join('\n');
+  el('extra-state').textContent = (s.extraOnline ? `扩展模组 ${s.extraKind} 已连接` : (s.extraAge >= 0 && s.extraAge < 1000 ? '扩展已接收，等待基础流' : '扩展模组未连接')) +
+    ` · 自动警告 ${s.gameWarningNames.join('、') || '无'}`;
+  el('ed-state').textContent = 'ED 目标 ' + (s.edActive ? '开启' : '关闭');
+}
+const dirty = new Set();
+for (const form of document.forms) form.addEventListener('input', () => dirty.add(form.id));
+let initialized = false;
+function syncForms(s, reload, revision) {
+  for (const [id, values] of [['settings',s.settings],['manual',s.manualValues],['fuel-curve',s.fuelCalibration],
+                              ['options',s.options],['language',{language:s.language}]]) {
+    if (id==='manual' || !values || dirty.has(id) || (initialized && reload !== id)) continue;
+    for (const [name,value] of Object.entries(values)) {
+      const field = el(id).elements.namedItem(name);
+      if (!field) continue;
+      if (field.type === 'checkbox') field.checked = Boolean(value);
+      else field.value = value;
+    }
+    if (id === 'settings') syncKeepAlive(values.keepAlive);
+    if (id === 'options') {
+      el(id).hidden = false;
+      faultBoxes.forEach((b,i) => b.checked = !!(values.faultMask & (1 << i)));
+    }
+  }
+  for (const [field,key] of [['speed','speedMax'],['rpm','rpmMax'],['oil','oilMax']])
+    manualForm.elements.namedItem(field).max = s.settings[key];
+  syncMix(s,s.age>=0 && s.age<2000,revision);
+  for (const slider of gaugeSliders) {
+    const number = manualForm.elements.namedItem(slider.dataset.gauge);
+    if (!initialized && !dirty.has('manual'))
+      number.value = Math.min(Number(number.max),Math.max(Number(number.min),Number(number.value)));
+    slider.min = number.min;
+    slider.max = number.max;
+    slider.value = number.value;
+    paintSlider(slider);
+  }
+  initialized = true;
+}
+function paintReadings(data, revision) {
+    const s = {...data};
+    // Preserve local edits until the write and older GETs settle.
+    if (manualPending || manualInFlight || revision !== mixRevision) {
+      const mask = fullControl ? 63 : selectedMask;
+      const cfg = s.settings;
+      const value = key => Number(manualForm.elements.namedItem(key).value);
+      if (mask & 1) s.speed = Math.min(cfg.speedMax,Math.trunc(value('speed')*(cfg.speedGain ?? 100)/100));
+      if (mask & 2) s.rpm = Math.min(cfg.rpmMax,Math.trunc(value('rpm')*(cfg.rpmGain ?? 100)/100));
+      if (mask & 4) s.oil = Math.max(-40,Math.min(cfg.oilMax,value('oil')+(cfg.oilOffset ?? 0)));
+      if (mask & 8) {
+        const empty = cfg.fuelEmpty ?? 0;
+        s.fuel = empty + Math.trunc(value('fuel')*((cfg.fuelFull ?? 100)-empty)/100);
+      }
+      if (mask & 16) {
+        s.gear = value('gear');
+        s.displayGearNumber = value('gearNumber');
+      }
+    }
+    el('speed-value').textContent = Math.round(s.speed);
+    el('rpm-value').textContent = Math.round(s.rpm);
+    el('oil').textContent = `${s.oil} °C`;
+    el('fuel').textContent = `${s.fuel}%`;
+    const gear = gears[s.gear];
+    el('gear').textContent = gear ? gear + ('DS'.includes(gear) && s.displayGearNumber ? s.displayGearNumber : '') : '—';
+    root.style.setProperty('--moving',s.speed>0?'running':'paused');
+    const road = document.querySelector('.dash').getAnimations()[0];
+    if(road && s.speed>0) road.updatePlaybackRate(Math.max(.33,Math.min(2.4,s.speed/90)));
+    dial('speed-dial',s.speed,s.settings.speedMax);
+    dial('rpm-dial',s.rpm,s.settings.rpmMax);
+}
+
+let statusSerial = 0;
+async function status(reload) {
+  const id = ++statusSerial, revision = mixRevision;
+  try {
+    const start = performance.now();
+    const response = await fetch('/api/bench/status', {cache:'no-store', signal:AbortSignal.timeout(4600)});
+    if (!response.ok) throw Error();
+    const data = await response.arrayBuffer();
+    const s = JSON.parse(new TextDecoder().decode(data));
+    if (id !== statusSerial) return;
+    const live = s.age >= 0 && s.age < 2000;
+    el('instrument-ip').textContent = s.ip || '—';
+    el('telemetry').textContent = live ? '在线体验 · 模拟数据' : '模拟信号待机';
+    el('telemetry').dataset.state = 'on';
+    diagnostics(s, data.byteLength, Math.round(performance.now() - start));
+    paintReadings(s, revision);
+    el('brightness').textContent = s.brightness == null ? '—' : s.brightness + '%';
+    el('drive-mode').textContent = driveModeNames[s.driveMode] || '隐藏';
+    el('source').textContent = sources[s.driveModeSource] || (s.driveModeManual ? '手动' : s.driveModeGame ? '游戏' : '—');
+    el('ignition').textContent = ignitions[s.ignitionState] || '—';
+    theme(s.driveMode);
+    const owner = ownerNames[s.owner] || (s.mode !== 'idle' ? modeNames[s.mode] : s.manual ? '手动控制' : live ? '游戏联动' : '待机');
+    el('mode').textContent = (s.appliedMix ? '混合联动' : owner) + (s.manualLocked ? ' · 已锁定' : '') +
+      (s.lamps.some(l => l.override) ? ' · 灯光覆盖' : '');
+    el('mode').dataset.lock = String(!!s.manualLocked);
+    const turnName = ['关闭', '← 左转', '右转 →', '← 双闪 →'];
+    el('turn-quiet-state').textContent = s.turnTrial ? `正在试发左转 ${s.turnTrial === 1 ? 'A' : 'B'}`
+      : `${s.quietTurn ? '实体转向已静音' : '实体转向正常'} · 转向请求 ${turnName[s.turnRequest]} · 输出目标 ${turnName[s.turnOutput]}`;
+    el('peaks').textContent = `单趟峰值　${s.peakSpeed} km/h · ${s.peakRpm} rpm · ${s.peakOil} °C`;
+    el('units').textContent = s.metric === 'pending' ? '单位设置尚未获 CAN 确认' : '单位报文已获 CAN 确认';
+    el('shift').hidden = !s.shiftCue;
+    el('cruise').hidden = !s.cruiseCue;
+    lampDeviceStatus = s;
+    loadLampCases(s.lamps || [], s.startStopLampId);
+    showLamps(s.lamps || []);
+    loadLampConfig(s);
+    updateLampTest();
+    syncForms(s, reload, revision);
+    if (live && playback) stopMusic('游戏已恢复，演出结束');
+    document.body.dataset.stale = 'false';
+    return true;
+  } catch (error) {
+    if (id !== statusSerial) return;
+    document.body.dataset.stale = 'true';
+    el('instrument-ip').textContent = '—';
+    el('mode').textContent = '读数已过期';
+    el('telemetry').textContent = 'ESP32 无响应 · 读数已过期';
+    el('telemetry').dataset.state = 'error';
+    el('can').textContent = 'CAN 状态未知';
+    el('can').dataset.state = 'off';
+  }
+}
+
+// The reference track and its cues share one sample clock. No recording or
+// timeline is uploaded. External files use frequency analysis only.
+window.score = (() => {
+  const beatMs = 500, intro = 4, rate = 24000;
+  const notes = [
+    'EEE-EEE-EGCDE---', 'FFFFFEEEEDDED-G-',
+    'EEE-EEE-EGCDE---', 'FFFFFEEEGGFDC---'
+  ].join('');
+  const end = intro + notes.length;
+  const meta = {
+    title: '铃儿响叮当 · 台架钟琴版', version: 'K1', offsetMs: 0,
+    durationMs: (end + 4) * beatMs, bpm: 120,
+    // Beat, fuel, oil, light, sustained accent. Discrete accents change only
+    // at phrase boundaries. The three slow channels interpolate between rows.
+    keys: [[0,0,0,0,0], [4,24,18,65,0], [20,46,39,75,1],
+           [36,62,60,82,0], [52,78,75,93,2], [64,88,85,100,1],
+           [68,55,55,65,0], [72,0,0,0,0]]
+  };
+  const unit = x => Math.min(1, Math.max(0, x));
+  const smooth = x => unit(x) ** 2 * (3 - 2 * unit(x));
+  const percent = x => Math.round(100 * unit(x));
+  const tau = Math.PI * 2;
+
+  function sample() {
+    const n = rate * meta.durationMs / 1000;
+    const track = new Float32Array(n);
+    const samplesPerBeat = rate * beatMs / 1000;
+    function voice(at, length, hz, level, drum = false) {
+      const start = at * samplesPerBeat;
+      for (let i = 0; i < length * samplesPerBeat && start + i < n; ++i) {
+        const t = i / rate;
+        const phase = tau * hz * t;
+        const gain = Math.min(1, t * 180) * (1 - i / (length * samplesPerBeat)) ** 2;
+        track[start + i] += level * gain * (drum ?
+          Math.sin(phase + 8 * (1 - Math.exp(-28 * t))) :
+          Math.sin(phase) + 0.34 * Math.sin(phase * 2.01) + 0.16 * Math.sin(phase * 3.95));
+      }
+    }
+    const pitch = {C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99};
+    for (let i = 0; i < intro; ++i) voice(i, 2, pitch['CEGE'[i]], .06 + .024 * i);
+    for (let i = 0; i < notes.length; ++i) {
+      const b = i + intro, note = notes[i];
+      if (note !== '-') {
+        voice(b, notes[i + 1] === '-' ? 2.9 : 1.5, pitch[note], i >= 32 ? .24 : .21);
+        if (i >= 32) voice(b, 1.3, pitch[note] / 2, .13);
+      }
+      if (!(i % 2)) {
+        voice(b, .72, 63, .25, true);
+        voice(b, 1.96, pitch['CCCCFFGGCCCCFFGC'[Math.floor(i / 4)]] / 4, .14);
+      }
+      if (i % 2 || i >= 48) voice(b, .6, 2387, .065);
+      if (i >= 48 && i < 60) voice(b + .5, .4, 1860, .045);
+    }
+    [pitch.C, pitch.E, pitch.G].forEach(hz => voice(end, 4, hz, .13));
+
+    // PCM16 mono WAV, built locally only after the user selects this preset.
+    const data = new DataView(new ArrayBuffer(44 + n * 2));
+    const ascii = (i, text) => [...text].forEach((c, k) => data.setUint8(i + k, c.charCodeAt(0)));
+    const u32 = (i, value) => data.setUint32(i, value, true);
+    const u16 = (i, value) => data.setUint16(i, value, true);
+    ascii(0, 'RIFF'); u32(4, 36 + n * 2); ascii(8, 'WAVEfmt '); u32(16, 16);
+    u16(20, 1); u16(22, 1); u32(24, rate); u32(28, rate * 2); u16(32, 2); u16(34, 16);
+    ascii(36, 'data'); u32(40, n * 2);
+    for (let i = 0; i < n; ++i) data.setInt16(44 + 2 * i, 32767 * Math.tanh(track[i]), true);
+    return new Blob([data.buffer], {type:'audio/wav'});
+  }
+
+  function cue(ms) {
+    const b = unit((ms - meta.offsetMs) / meta.durationMs) * meta.durationMs / beatMs;
+    let i = 0;
+    while (i + 2 < meta.keys.length && b >= meta.keys[i + 1][0]) ++i;
+    const a = meta.keys[i], z = meta.keys[i + 1];
+    const k = smooth((b - a[0]) / (z[0] - a[0]));
+    const slow = j => Math.round(a[j] + (z[j] - a[j]) * k);
+    const result = {fuel:slow(1), oil:slow(2), light:slow(3), group:0, accent:a[4]};
+    let speed, rpm;
+    if (b < intro) {
+      speed = .46 * smooth((b - .5) / 3.5);
+      rpm = .52 * smooth((b - 1) / 3);
+    } else if (b >= end) {
+      speed = rpm = .70 * smooth((end + 4 - b) / 4);
+    } else {
+      const t = b - intro;
+      const pulse = Math.exp(-2.8 * (t % 1));
+      const down = Math.exp(-1.9 * (t % 2));
+      const lift = smooth(t / 48);
+      speed = .14 + .34 * down + .16 * lift;
+      rpm = .19 + .12 * lift + .3 * pulse + .14 * Math.sin(Math.PI * t / 2);
+      if (t >= 48) speed = rpm = .42 + .3 * down + .17 * Math.sin(Math.PI * t / 4);
+      if (t % 1 < .44) result.group = t >= 48 && t % 4 < 1 ? 4 : t % 2 < 1 ? 1 : 2;
+      if (t >= 32 && t < 48 && t % 8 < .44) result.group = 3;
+    }
+    return {...result, speed:percent(speed), rpm:percent(rpm)};
+  }
+
+  // Analyze successive spectra at their playback timestamps, not HTTP arrival
+  // times. The floor follows downwards faster than it rises. Peaks decay over
+  // ~1.5 s and long energy controls the two slow gauges. No melody inference.
+  class Analyzer {
+    constructor() {
+      this.prev = null;
+      this.floor = [0,0,0];
+      this.peak = [.25,.25,.25];
+      this.energy = [0,0,0];
+      this.level = 0;
+      this.onset = -1000;
+      this.side = 0;
+      this.bellSide = 2;
+      this.accent = 0;
+    }
+
+    frame(ms, spectrum, sampleRate, gain = 3, latency = 0) {
+      if (this.prev !== null && ms < this.prev) Object.assign(this, new Analyzer());
+      const dt = this.prev === null ? 100 : Math.min(1000, Math.max(1, ms - this.prev));
+      this.prev = ms;
+      const band = (lo, hi) => {
+        const bins = 2 * spectrum.length / sampleRate;
+        const first = Math.max(1, Math.ceil(lo * bins));
+        const last = Math.min(spectrum.length, Math.ceil(hi * bins));
+        let sum = 0;
+        for (let i = first; i < last; ++i) sum += (spectrum[i] / 255) ** 2;
+        return Math.sqrt(sum / Math.max(1, last - first));
+      };
+      const previous = this.energy;
+      const rms = [band(35,180), band(180,2100), band(2600,9800)];
+      this.energy = rms.map((v, i) => {
+        const time = v > this.floor[i] ? 4200 : 240;
+        this.floor[i] += (v - this.floor[i]) * (1 - Math.exp(-dt / time));
+        const signal = Math.max(0, v - this.floor[i] * .84 - .045);
+        this.peak[i] = Math.max(.22, signal, this.peak[i] * Math.exp(-dt / 1500));
+        return unit(gain / 3 * signal / this.peak[i]);
+      });
+      const [bass, mid, high] = this.energy;
+      const kick = bass - previous[0] > .19;
+      const bell = high - previous[2] > .18;
+      this.level += ((bass + mid + high) / 3 - this.level) * (1 - Math.exp(-dt / 1700));
+      if ((kick || bell) && ms - this.onset >= 190) {
+        this.onset = ms;
+        if (bell && !kick) this.bellSide = 3 - this.bellSide;
+        this.side = kick && bell ? 4 : kick ? 3 : this.bellSide;
+      }
+      if (this.level > .60) this.accent = 1;
+      else if (this.level < .35) this.accent = 0;
+      if (Math.max(...rms) < .05) {
+        this.side = 0;
+        this.accent = 0;
+        return {speed:0, rpm:0, oil:0, fuel:0, light:0, group:0, accent:0};
+      }
+      // Keep a transient in the latest pending frame for one measured RTT.
+      const hold = Math.min(260, Math.max(140, latency + 20));
+      return {
+        speed:percent(.72 * bass + .13 * mid), rpm:percent(.70 * mid + .16 * bass),
+        oil:percent(.92 * this.level), fuel:percent(.15 + .72 * this.level),
+        light:percent(.20 + .33 * this.level + .42 * Math.max(high, bass)),
+        group:ms - this.onset < hold ? this.side : 0, accent:this.accent
+      };
+    }
+  }
+  return {sample, cue, meta, Analyzer};
+})();
+
+const audio = el('music-audio');
+const timeline = el('timeline');
+const audioMode = el('music-mode');
+const musicState = el('music-state');
+let musicUrl, musicContext, playback, spectrumNode, scoreSample;
+let closing = Promise.resolve();
+const musicHeaders = {'X-CarCluster-Bench':'1'};
+const samples = new Float32Array(1024);
+const spectrum = new Uint8Array(1024);
+const analysers = [];
+function prepareMusic() {
+  if (musicContext) return;
+  musicContext = new AudioContext();
+  const media = musicContext.createMediaElementSource(audio);
+  media.connect(musicContext.destination);
+  spectrumNode = musicContext.createAnalyser();
+  spectrumNode.fftSize = 2048;
+  spectrumNode.smoothingTimeConstant = .35;
+  spectrumNode.minDecibels = -95;
+  spectrumNode.maxDecibels = -10;
+  media.connect(spectrumNode);
+  const bass = musicContext.createBiquadFilter();
+  bass.type = 'lowpass';
+  bass.frequency.value = 180;
+  // Explicit speaker mixing duplicates mono while retaining true stereo separation.
+  bass.channelCount = 2;
+  bass.channelCountMode = 'explicit';
+  const splitter = musicContext.createChannelSplitter(2);
+  media.connect(bass).connect(splitter);
+  for (let channel = 0; channel < 2; ++channel) {
+    const analyser = musicContext.createAnalyser();
+    analyser.fftSize = samples.length;
+    splitter.connect(analyser, channel);
+    analysers.push(analyser);
+  }
+}
+function stereoFrame(run, gain) {
+  const targets = analysers.map((analyser, channel) => {
+    analyser.getFloatTimeDomainData(samples);
+    const rms = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+    run.peaks[channel] = Math.max(rms, run.peaks[channel] * .82);
+    return Math.min(100, Math.round(run.peaks[channel] * gain * 100));
+  });
+  if (run.mode === 'mirror') targets.fill(Math.max(...targets));
+  return {left:targets[0],right:targets[1]};
+}
+async function postAudio(path, body, keepalive = false) {
+  const response = await fetch(path, {method:'POST', headers:musicHeaders,
+    body:new URLSearchParams(body), keepalive, signal:AbortSignal.timeout(1250)});
+  if (body.action === 'stop' && response.status === 409) return response;
+  if (!response.ok) throw Error(await response.text() || '请先退出驾驶并释放手动控制');
+  return response;
+}
+const showPost = (data, keepalive) => postAudio('/api/bench/show',data,keepalive);
+function musicFrame(run) {
+  if (playback !== run) return;
+  if (audio.paused || audio.seeking) { stopMusic('已暂停'); return; }
+  const gain = Number(el('music-gain').value);
+  const ms = Math.round(audio.currentTime * 1000);
+  if (ms === run.previous) {
+    if (performance.now() - run.progress >= 1200) stopMusic('播放停滞，已停止输出');
+    return;
+  }
+  if (ms < run.previous) { stopMusic('已跳转，请重新播放'); return; }
+  run.previous = ms;
+  run.progress = performance.now();
+  if (run.session) {
+    spectrumNode.getByteFrequencyData(spectrum);
+    const targets = run.mode === 'score'
+      ? window.score.cue(ms + Math.min(140, Math.round(run.latency / 2)))
+      : run.tracker.frame(ms, spectrum, musicContext.sampleRate, gain, run.latency);
+    run.pending = {action:'frame',session:run.session,seq:++run.sequence,ms,...targets};
+  } else run.pending = stereoFrame(run,gain);
+  pumpFrame(run);
+}
+// A slow response replaces pending work with the latest clock sample, never a backlog.
+async function pumpFrame(run) {
+  if (playback !== run || run.sending || !run.pending) return;
+  const payload = run.pending;
+  run.pending = null;
+  const sent = performance.now();
+  try {
+    run.sending = run.session ? showPost(payload) : postAudio('/api/bench/music',payload);
+    await run.sending;
+    run.accepted = true;
+    run.latency = run.latency * .75 + (performance.now() - sent) * .25;
+    if (playback === run) musicState.textContent = `播放中 · 往返约 ${Math.round(run.latency)} ms`;
+  } catch (error) {
+    if (playback === run) stopMusic(error.message);
+  } finally {
+    run.sending = null;
+    if (run.pending) pumpFrame(run);
+  }
+}
+function stopMusic(message = '演出已停止') {
+  const run = playback;
+  if (!run) return closing;
+  playback = null;
+  clearInterval(run.timer);
+  audio.pause();
+  musicState.textContent = message;
+  el('music-play').disabled = false;
+  closing = (async () => {
+    try {
+      if (run.starting) await run.starting;
+      if (run.session) await showPost({action:'stop',session:run.session},true);
+      else {
+        if (run.sending) await run.sending.catch(() => {});
+        if (run.accepted) await postAudio('/api/bench/action',{action:'stop'},true);
+      }
+    } catch {
+      if (!playback && (run.session || run.accepted)) musicState.textContent = '未确认停止，设备断流保护将在 1.6 秒内接管';
+    }
+  })();
+  return closing;
+}
+function selectMusic() {
+  stopMusic();
+  if (musicUrl) URL.revokeObjectURL(musicUrl);
+  const mode = audioMode.value;
+  const scored = mode === 'score';
+  const meta = window.score.meta;
+  el('file-label').hidden = el('gain-label').hidden = scored;
+  el('music-info').textContent = scored
+    ? `${meta.title} · ${meta.version} · ${meta.durationMs / 1000} 秒 · 偏移 ${meta.offsetMs} ms。其他录音请选择随歌。`
+    : ({show:'随歌分析低频起音、中频能量和高频瞬态。',mirror:'两根指针同步跟随低频峰值。',stereo:'低频左声道驱动车速，右声道驱动转速。'})[mode] +
+      '音频仅在本机播放。';
+  const file = scored ? (scoreSample ||= window.score.sample()) : el('music-file').files[0];
+  musicUrl = file && URL.createObjectURL(file);
+  timeline.value = 0;
+  timeline.disabled = true;
+  el('position').textContent = '0:00';
+  musicState.textContent = scored ? '内置编舞样例已就绪' : file?.name || '退出驾驶后选择本地音频';
+  if (musicUrl) audio.src = musicUrl;
+  else { audio.removeAttribute('src'); audio.load(); }
+}
+async function playMusic() {
+  if (playback) return;
+  if (!musicUrl) { musicState.textContent = '请先选择本地音频文件'; return; }
+  const run = playback = {mode:audioMode.value, sequence:0, peaks:[0,0], latency:100, tracker:new window.score.Analyzer()};
+  el('music-play').disabled = true;
+  try {
+    prepareMusic();
+    const ready = musicContext.resume();
+    await Promise.all([closing, ready]);
+    if (playback !== run) return;
+    if (audio.error) throw Error('音频无法解码，请更换录音');
+    if (run.mode === 'score' || run.mode === 'show') {
+      run.starting = showPost({action:'start'}).then(r => r.json()).then(({session}) => {
+        if (!Number.isInteger(session) || session < 1) throw Error('未获得演出会话');
+        run.session = session;
+      });
+      await run.starting;
+      if (playback !== run) return;
+    }
+    await audio.play();
+    if (playback !== run) return;
+    musicFrame(run);
+    if (playback === run) run.timer = setInterval(() => musicFrame(run), 110);
+  } catch (error) { if (playback === run) stopMusic(error.message); }
+}
+function position(seconds) {
+  el('position').textContent = Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
+}
+el('music-file').addEventListener('change',selectMusic);
+audioMode.addEventListener('change',selectMusic);
+el('music-play').addEventListener('click',playMusic);
+el('music-stop').addEventListener('click',() => stopMusic());
+audio.addEventListener('ended',() => stopMusic('曲终，已交还控制'));
+audio.addEventListener('pause',() => { if (audio.paused && !audio.ended) stopMusic('已暂停'); });
+audio.addEventListener('error',() => {
+  stopMusic('音频无法解码');
+  if (musicUrl) musicState.textContent = '音频无法解码，请更换录音';
+});
+audio.addEventListener('loadedmetadata',() => {
+  if (Number.isFinite(audio.duration)) { timeline.max = audio.duration; timeline.disabled = false; }
+});
+audio.addEventListener('timeupdate',() => {
+  if (timeline.matches(':active')) return;
+  timeline.value = audio.currentTime;
+  position(audio.currentTime);
+});
+timeline.addEventListener('input',() => { stopMusic('进度已更改，请重新播放'); position(Number(timeline.value)); });
+timeline.addEventListener('change',() => { stopMusic(); audio.currentTime = Number(timeline.value); });
+window.addEventListener('pagehide',() => stopMusic());
+selectMusic();
+
+const saveForms = {'/api/bench/options':'options','/api/bench/settings':'settings',
+  '/api/bench/fuel-calibration':'fuel-curve','/api/bench/language':'language'};
+async function send(path, params) {
+  const form = saveForms[path];
+  if (form) dirty.delete(form);
+  try {
+    const r = await fetch(path, {method:'POST',signal:AbortSignal.timeout(5000), headers:{'X-CarCluster-Bench':'1'}, body:new URLSearchParams(params)});
+    if (!r.ok) throw Error(await r.text());
+    const confirmed = await status(form);
+    el('result').textContent = confirmed ? '已执行' : '命令已接受，状态尚未确认';
+  } catch (e) {
+    if (form) dirty.add(form);
+    el('result').textContent = '操作未完成 · ' + e.message;
+  }
+}
+el('options').addEventListener('submit', event => {
+  event.preventDefault();
+  const values = {};
+  for (const key of ['followLights','ignitionLink','autoShift','cruiseLink','legacyWarnings'])
+    values[key] = Number(event.currentTarget.elements.namedItem(key).checked);
+  values.faultMask = faultBoxes.reduce((mask,box,i) => mask | (box.checked ? 1 << i : 0),0);
+  send('/api/bench/options', values);
+});
+el('reset-sweep').addEventListener('click',() => {
+  el('curve').value = 0;
+  el('duration').value = 3600;
+  el('amplitude').value = 90;
+});
+let clearNotice;
+new MutationObserver(() => {
+  clearTimeout(clearNotice);
+  if (el('result').textContent) clearNotice = setTimeout(() => el('result').textContent = '',4500);
+}).observe(el('result'),{childList:true});
+document.querySelectorAll('button[data-action]').forEach(button =>
+  button.addEventListener('click', async () => {
+    if (button.dataset.action === 'stop' || button.dataset.action === 'live') {
+      await stopMusic();
+      clearTimeout(manualTimer);
+      manualTimer = manualPending = undefined;
+      await manualInFlight;
+      if(button.dataset.action==='live') dirty.delete('manual');
+    }
+    const params = {action:button.dataset.action};
+    if (params.action === 'sweep') {
+      for (const key of ['curve','duration','amplitude']) {
+        if (!el(key).checkValidity()) {
+          el('sweep').open = true;
+          el(key).reportValidity();
+          return;
+        }
+        params[key] = el(key).value;
+      }
+    }
+    send('/api/bench/action', params);
+  }));
+el('settings').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  data.set('metric', form.elements.metric.checked ? '1' : '0');
+  data.set('tyreGlobal', form.elements.tyreGlobal.checked ? '1' : '0');
+  data.set('startupQuiet', form.elements.startupQuiet.checked ? '1' : '0');
+  data.set('keepAlive', String(keepAliveMask()));
+  send('/api/bench/settings', data);
+});
+el('manual').addEventListener('submit', event => {
+  event.preventDefault();
+  queueManual(true);
+});
+el('fuel-curve').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(event.currentTarget);
+  for (const keys of [['empty','half','full'],['rightEmpty','rightHalf','rightFull']]) {
+    const [a,b,c] = keys.map(k => Number(data.get(k)));
+    if ((a-b)*(b-c) <= 0) {
+      el('result').textContent = '每侧的半箱值须严格位于空箱与满箱之间';
+      return;
+    }
+  }
+  send('/api/bench/fuel-calibration', data);
+});
+el('language').addEventListener('submit', event => {
+  event.preventDefault();
+  send('/api/bench/language', new FormData(event.currentTarget, event.submitter));
+});
+async function pollStatus() {
+  const ok = await status();
+  if (ok) {
+    const serial = statusSerial;
+    for (let i=0; i<5; ++i) {
+      await new Promise(resolve => setTimeout(resolve,140));
+      if (document.hidden || playback || serial !== statusSerial) break;
+      const revision = mixRevision;
+      try {
+        const response = await fetch('/api/bench/gauges',{cache:'no-store',signal:AbortSignal.timeout(700)});
+        if (!response.ok) break;
+        const [speed,rpm,oil,fuel,gear,displayGearNumber] = await response.json();
+        if (serial !== statusSerial) break;
+        paintReadings({speed,rpm,oil,fuel,gear,displayGearNumber,settings:lampDeviceStatus.settings},revision);
+      } catch { break; }
+    }
+  }
+  setTimeout(pollStatus,document.hidden ? 2500 : ok && !playback ? 140 : 750);
+}
+const keepAliveSpecs = [
+  '0x381 网关握手', '0x130 ICM', '0x0C4 转向角', '0x0AA 轮速', '0x3D0 电池', '0x368 胎压',
+];
+const keepAliveBoxes = [];
+for (const name of keepAliveSpecs) {
+  const label = document.createElement('label');
+  label.className = 'check';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.dataset.bit = keepAliveBoxes.length;
+  const text = document.createElement('span');
+  text.textContent = name;
+  label.append(input, text);
+  el('keepalive-list').append(label);
+  keepAliveBoxes.push(input);
+}
+function keepAliveMask() {
+  return keepAliveBoxes.reduce((mask, box) => mask | (box.checked ? 1 << Number(box.dataset.bit) : 0), 0);
+}
+function syncKeepAlive(mask) {
+  for (const box of keepAliveBoxes) box.checked = Boolean(mask & (1 << Number(box.dataset.bit)));
+}
+document.querySelectorAll('button[data-lamp]').forEach(button =>
+  button.addEventListener('click', async () => {
+    const lamp = (lampDeviceStatus?.lamps || []).find(item => item.name === button.dataset.lamp);
+    if (!lamp) { el('result').textContent = '灯清单尚未加载，请稍候'; return; }
+    await send('/api/bench/lamp', {id:lamp.id, on:button.dataset.lampOn});
+  }));
+function openLinkedPanel() {
+  const panel = el(location.hash.slice(1));
+  if (!panel) return;
+  for (let parent = panel; parent; parent = parent.parentElement) {
+    if (parent.tagName === 'DETAILS') parent.open = true;
+  }
+  panel.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange', openLinkedPanel);
+for (const link of document.querySelectorAll('a[href^="#"]')) {
+  link.addEventListener('click', () => { if (link.hash === location.hash) openLinkedPanel(); });
+}
+openLinkedPanel();
+pollStatus();
+
+})();
+</script>
+</body>
+</html>
