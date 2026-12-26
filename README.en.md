@@ -1,6 +1,10 @@
 # BMW F10 × BeamNG.drive
 
-![Panorama · Comfort](docs/assets/comfort.png)
+<p align="center"><a href="https://fry88888.github.io/BeamNG-BMW-F10-Cluster/"><img src="docs/assets/demo-en.svg" width="288" alt="Open live demo"></a></p>
+
+**[Try the dashboard in your browser ↗](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/)**　Switch to Sport+, then drag the speed slider. No installation or hardware required.
+
+[![Panorama · Comfort](docs/assets/comfort.png)](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/)
 
 <p align="center"><sub>Panorama · Comfort | Control panel screenshot from a browser test. Readings and connection status are simulated.</sub></p>
 
@@ -23,7 +27,7 @@
 
 | Goal | Download | Next step |
 | --- | --- | --- |
-| Preview without hardware | Player pack | Extract it and open `Panorama-preview.html` for simulated data |
+| Try the dashboard | [Online demo](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/) | Simulated telemetry and manual overrides. Hardware controls require an ESP32 |
 | Set up a Windows bench | Player pack | Read the [installation guide](docs/START.en.md) before flashing. Firmware and both mods are included |
 | Update a mod | **One** of CCE4 or CCE3 | Keep the mod zipped. Remove the previous version before installing |
 | Modify the firmware | [Source](firmware-extension) | Use the [pinned build instructions](docs/DEVELOPMENT.md) |

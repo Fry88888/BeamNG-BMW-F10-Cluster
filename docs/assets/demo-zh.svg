@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="322" height="56" viewBox="0 0 322 56">
+<title>在线体验控制台</title>
+<rect width="322" height="56" rx="10" fill="#55def5"/>
+<circle cx="32" cy="28" r="15" fill="#081623"/>
+<path d="M29 20L40 28L29 36Z" fill="#55def5"/>
+<text x="60" y="35" font-size="19" fill="#081623" font-family="Arial,Microsoft YaHei,sans-serif" font-weight="bold">在线体验控制台</text>
+<path d="M273 35L289 19M275 19H289V33" fill="none" stroke="#081623" stroke-width="2.8"/>
+</svg>

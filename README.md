@@ -1,6 +1,10 @@
 # BMW F10 × BeamNG.drive
 
-![Panorama · Comfort](docs/assets/comfort.png)
+<p align="center"><a href="https://fry88888.github.io/BeamNG-BMW-F10-Cluster/"><img src="docs/assets/demo-zh.svg" width="288" alt="在线体验控制台"></a></p>
+
+**[点这里试试控制台 ↗](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/)**　切到「运动增强」，再拖动车速滑块试试。无需下载，也不用接仪表。
+
+[![Panorama · Comfort](docs/assets/comfort.png)](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/)
 
 <p align="center"><sub>Panorama · 舒适模式｜项目控制台原始截图，仪表读数和连接状态来自浏览器测试。</sub></p>
 
@@ -27,7 +31,7 @@
 
 | 你想做什么 | 下载哪一个 | 接下来做什么 |
 | --- | --- | --- |
-| 没有硬件，先看界面 | 完整包 | 解压后双击 `Panorama-preview.html`，查看模拟数据 |
+| 没有硬件，先试控制台 | [直接在线体验](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/) | 模拟车速和转速，可切换模式、手动接管。灯测和校表需要实体台架 |
 | 第一次装 Windows 台架 | **完整包** | 已含固件、工具和两版模组。先看[安装手册](docs/START.zh.md)，无需再下载模组 |
 | 已有固件，只更新游戏端 | CCE4 或 CCE3 | 退出游戏，移走旧版，**只放一个 ZIP，不解压** |
 | 想改代码或自己编译 | [维护源码](firmware-extension) | 按[开发指南](docs/DEVELOPMENT.md)获取固定版本的上游工程 |
