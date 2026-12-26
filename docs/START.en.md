@@ -45,6 +45,8 @@ If only manual mode works, check game control, the destination IP, UDP port and 
 
 Keep the full-flash backup and matching checksum private. A restore overwrites the board. Only use the backup from that exact board. To transfer settings between boards, use the profile tool instead of a flash image. Export the destination settings first.
 
+Try the [illustrated bench exercises](WORKSHOP.en.md) to check the three needle positions or make a lamp flash at 6000 rpm.
+
 ### Source and package differences
 
 The packaged mod in mods is CCE4. The standalone build script defaults to CCE3. CCE4 uses 40-byte packets and CCE3 uses 20-byte packets. Both share the same UDP target with OutGauge. The [build guide](DEVELOPMENT.md) gives the explicit commands for each version.
