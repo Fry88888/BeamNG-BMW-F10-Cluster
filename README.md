@@ -6,9 +6,15 @@
 
 **适配范围**　Johnson Controls 9291408-01 独立台架，ESP32 4 MB 和 MCP2515 8 MHz。其他仪表版本的灯位、显示和按键可能不同。请勿接入实车。
 
-## 第一次安装 · Windows
+## 下载 BeamNG 模组
 
-1. 在本仓库的 **Releases** 中下载 `BMW-F10-Daily-20261218.zip`，完整解压到可写目录。先读包内 `README.txt` 和[接线核验](hardware-wiring.md)。只想看界面可直接打开包内 `Panorama-preview.html`，数据为模拟值。
+[下载 CCE4（默认）](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408-cce4.zip) · [下载 CCE3](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408.zip) · [发行说明](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases)
+
+已有兼容固件的玩家请退出游戏，把其中一个 ZIP 原样放进当前用户目录的 'mods' 文件夹，再按下文第 5 步配置。两个模组都不含固件。若没有玩家包，请先阅读[源码构建说明](docs/DEVELOPMENT.md)。
+
+## 已有完整玩家包时的安装步骤 · Windows
+
+1. 找到已有的 `BMW-F10-Daily-20261218.zip`，完整解压到可写目录。先读包内 `README.txt` 和[接线核验](hardware-wiring.md)。只想看界面可直接打开包内 `Panorama-preview.html`，数据为模拟值。
 2. **刷写会改写分区表和固件。** 仅使用专用板，按包内说明断电并准备 USB 连接。关闭串口监视器，双击 `1-Flash.cmd`，确认端口和备份提示，再输入 `FLASH`。遇到未知分区或报错就停止，保留备份。按说明恢复接线。
 3. 首次配网见包内说明。电脑或手机与仪表接入同一可信局域网后，打开 [控制台](http://carcluster.local/bench)，记下设备 IP。域名打不开时用设备 IP 加 `/bench`。先用「全部手动」试表，再切回「全部跟随游戏」。
 4. 完全退出游戏。通过启动器打开当前用户目录，运行 `2-Install-Mod.cmd`，按提示指定其 `mods` 目录。也可把包内 `mods` 下的 ZIP 直接复制过去，保留内层 ZIP。
