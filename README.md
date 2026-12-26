@@ -1,4 +1,8 @@
-<p align="center"><img src="docs/assets/f10.svg" width="100%" alt="BeamNG.drive × BMW F10 · ESP32 CAN · 双表盘示意图"></p>
+# BMW F10 × BeamNG.drive
+
+![Panorama · Comfort](docs/assets/comfort.png)
+
+<p align="center"><sub>Panorama · 舒适模式｜项目控制台原始截图，仪表读数和连接状态来自浏览器测试。</sub></p>
 
 <div align="center">
 
@@ -13,7 +17,7 @@
 </div>
 
 > [!IMPORTANT]
-> **仅用于独立台架，请勿接入实车。** 本项目主要适配 Johnson Controls **9291408-01** 标准仪表、4 MB ESP32 和 8 MHz MCP2515。横幅是示意读数，其他仪表的灯位和液晶提示可能不同。
+> **仅用于独立台架，请勿接入实车。** 本项目主要适配 Johnson Controls **9291408-01** 标准仪表、4 MB ESP32 和 8 MHz MCP2515。其他仪表的灯位和液晶提示可能不同。
 
 ## 🏁 从这里开始
 
@@ -23,6 +27,15 @@
 | 第一次装 Windows 台架 | **完整包** | 已含固件、工具和两版模组。先看[安装手册](docs/START.zh.md)，无需再下载模组 |
 | 已有固件，只更新游戏端 | CCE4 或 CCE3 | 退出游戏，移走旧版，**只放一个 ZIP，不解压** |
 | 想改代码或自己编译 | [维护源码](firmware-extension) | 按[开发指南](docs/DEVELOPMENT.md)获取固定版本的上游工程 |
+
+## Panorama · 控制台截图
+
+| Sport+ · 运动增强 | Eco Pro · 节能 |
+| :---: | :---: |
+| [![运动增强](docs/assets/sport-plus.png)](docs/assets/sport-plus.png) | [![节能](docs/assets/eco-pro.png)](docs/assets/eco-pro.png) |
+| 全部跟随游戏。测试切入 Sport+ 后，刻度和背光变为红色。 | 混合联动。离线预览中只手动接管驾驶模式，其余五项仍跟随模拟输入。 |
+
+点击图片查看原图。两张截图均使用测试数据。
 
 ## 🎛 一块仪表，能玩什么？
 

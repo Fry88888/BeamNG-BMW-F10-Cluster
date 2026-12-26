@@ -1,4 +1,8 @@
-<p align="center"><img src="docs/assets/f10.svg" width="100%" alt="BeamNG.drive × BMW F10 · ESP32 CAN · Illustrated gauges"></p>
+# BMW F10 × BeamNG.drive
+
+![Panorama · Comfort](docs/assets/comfort.png)
+
+<p align="center"><sub>Panorama · Comfort | Control panel screenshot from a browser test. Readings and connection status are simulated.</sub></p>
 
 <div align="center">
 
@@ -13,7 +17,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Bench only.** Designed for the Johnson Controls **9291408-01** standard F10 cluster, a 4 MB ESP32 and an 8 MHz MCP2515. Do not connect to a road vehicle. The banner illustrates sample readings.
+> **Bench only.** Designed for the Johnson Controls **9291408-01** standard F10 cluster, a 4 MB ESP32 and an 8 MHz MCP2515. Do not connect to a road vehicle.
 
 ## 🏁 Choose your starting point
 
@@ -23,6 +27,15 @@
 | Set up a Windows bench | Player pack | Read the [installation guide](docs/START.en.md) before flashing. Firmware and both mods are included |
 | Update a mod | **One** of CCE4 or CCE3 | Keep the mod zipped. Remove the previous version before installing |
 | Modify the firmware | [Source](firmware-extension) | Use the [pinned build instructions](docs/DEVELOPMENT.md) |
+
+## Panorama · Dashboard views
+
+| Sport+ · Game control | Eco Pro · Mixed control |
+| :---: | :---: |
+| [![Sport+](docs/assets/sport-plus.png)](docs/assets/sport-plus.png) | [![Eco Pro](docs/assets/eco-pro.png)](docs/assets/eco-pro.png) |
+| The browser test switches to Sport+ with the game controlling all six channels. | The offline preview overrides driving mode while the other five channels follow simulated game input. |
+
+Select either screenshot for the full view. Both use test data.
 
 ## 🎛 What moves on the bench?
 
