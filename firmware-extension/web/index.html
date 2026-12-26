@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M Performance · 仪表控制台</title>
+<style>
+{{STYLE}}
+</style>
+</head>
+<body data-stale="true">
+<header>
+  <div class="brand">
+    <svg class="roundel" aria-label="BMW" role="img" viewBox="-50 -50 100 100">
+      <circle r="48" fill="#050a10" stroke="white" stroke-width="2.6"/>
+      <circle r="31" fill="#fff"/>
+      <path d="M0 0H-30A30 30 0 0 1 0-30ZM0 0H30A30 30 0 0 1 0 30Z" fill="#1488d6"/>
+      <g font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="white">
+        <text y="-33" transform="rotate(-46)">B</text><text y="-33">M</text><text y="-33" transform="rotate(46)">W</text>
+      </g>
+    </svg>
+    <svg class="m-badge" viewBox="0 0 98 35" aria-label="BMW M" role="img">
+      <path fill="#69cbff" d="M0 35 20 0H32L12 35Z"/><path fill="#1763eb" d="M13 35 33 0H45L25 35Z"/>
+      <path fill="#ff2543" d="M26 35 46 0H58L38 35Z"/>
+      <path fill="white" d="M39 35 59 0H72V18L83 0H97V35H86V14L74 35H62V15L50 35Z"/>
+    </svg><span class="m-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+    <h1><span><b>M </b>Performance</span><small>BMW F10 仪表控制台</small></h1>
+  </div>
+  <div class="status">
+    <span id="telemetry">正在连接 ESP32</span><span id="can">CAN —</span>
+    <span>仪表 IP <code id="instrument-ip">—</code></span><a href="/">原版界面 ↗</a>
+  </div>
+  <div class="global-actions"><button type="button" class="main-action" data-action="live">全部跟随游戏</button>
+  <button data-action="stop" class="stop">停止演示</button>
+  </div>
+</header>
+<nav aria-label="仪表操作">
+  <a href="#manual-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H10M14 6H21M3 17H13M17 17H21M10 3V9H14V3ZM13 14V20H17V14Z"/></svg>仪表</a><a href="#demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18A10 10 0 1 1 21 18M12 14L18 8M11 14a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg>演示</a><a href="#lighting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5Q1 5 2 12T13 19ZM16 7H22M16 12H22M16 17H22"/></svg>灯光</a>
+  <a href="#mapping"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H10V10H4ZM14 14H20V20H14ZM10 7H17V14M14 17H7V10"/></svg>规则</a><a href="#settings-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 7 4H17L21 12 17 20H7ZM8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/></svg>设置</a><a href="#diagnostics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H7L10 4 14 20 17 12H22"/></svg>诊断</a>
+</nav>
+<main>
+<div class="primary-grid">
+<section class="cluster" aria-labelledby="live-title">
+  <div class="cluster-head"><h2 id="live-title">仪表目标</h2><strong id="mode">等待数据</strong>
+    <label class="check"><input id="motion" type="checkbox" checked>动效</label>
+  </div>
+  <div class="dials">
+    <svg class="horizon" viewBox="0 0 840 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="beam"><stop stop-color="var(--accent)"/><stop offset=".55" stop-color="var(--glow)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+        <linearGradient id="asphalt" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity="0"/><stop offset=".52" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></linearGradient>
+        <radialGradient id="halo"><stop stop-color="var(--accent)" stop-opacity=".48"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="420" cy="180" rx="410" ry="22" fill="url(#halo)"/>
+      <path d="M395 166H445L620 300H220Z" fill="url(#asphalt)"/>
+      <g id="lane" fill="none">
+        <path d="M392 173L227 294M377 174L120 294M351 174L13 272" stroke="var(--accent)" opacity=".25"/>
+        <path d="M382 177L183 294 215 294Z" fill="url(#asphalt)"/>
+      </g>
+      <use href="#lane" transform="translate(840) scale(-1 1)"/>
+      <path d="M392 174L250 277 M448 174L590 277" class="dash" stroke="var(--accent)" stroke-width="3" stroke-dasharray="12 16"/>
+      <ellipse cx="420" cy="247" rx="95" ry="11" fill="#02050c" opacity=".85"/>
+      <image href="data:image/webp;base64,{{REAR}}" x="348" y="154" width="144" height="110" style="filter:drop-shadow(0 6px 6px #000)"/>
+      <path class="rear-lights" d="M355 200L384 203 395 203M357 204L392 206M485 200L456 203 445 203M483 204L448 206" fill="none" stroke="#ff3545" stroke-width="1.3"/>
+      <text x="614" y="227" text-anchor="middle" fill="#96aac5" font-size="11" letter-spacing="1">刻度 × 1000</text>
+      <g id="rails"></g>
+    </svg>
+    <div class="dial" id="speed-dial">
+      <div class="scale"></div><div class="needle"></div><strong id="speed-value">—</strong><small>km/h</small>
+    </div>
+    <div class="gear">
+      <span class="m-stripes" aria-hidden="true"><i></i><i></i><i></i></span>
+      <strong id="drive-mode">—</strong><span id="source">—</span><strong id="gear">—</strong>
+      <span id="ignition">—</span>
+      <strong id="shift" hidden>换挡提示</strong><strong id="cruise" hidden>定速巡航</strong>
+    </div>
+    <div class="dial" id="rpm-dial">
+      <div class="scale"></div><div class="needle"></div><strong id="rpm-value">—</strong><small>rpm</small>
+    </div>
+  </div>
+  <div class="cluster-meta">
+    <span>机油温度<strong id="oil">—</strong></span><span>油量<strong id="fuel">—</strong></span>
+    <span>背光<strong id="brightness">—</strong></span><span id="stability">DSC —</span>
+  </div>
+  <div class="cluster-footer"><p class="plain" id="peaks">单趟峰值 —</p><button data-action="clear-peaks">清零峰值</button></div>
+</section>
+<section id="manual-panel" aria-labelledby="manual-title">
+  <div class="mix-head"><h2 id="manual-title">联动控制</h2><span id="mix-summary">等待连接</span></div>
+  <form id="manual">
+    <div class="grid">
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-speed">车速 km/h</label><button type="button" class="pin" data-pin="speed" aria-pressed="false" aria-label="车速来源">游戏</button></div><input name="speed" id="manual-speed" type="number" min="0" max="300" required></div><input type="range" data-gauge="speed" aria-label="车速滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-rpm">转速 rpm</label><button type="button" class="pin" data-pin="rpm" aria-pressed="false" aria-label="转速来源">游戏</button></div><input name="rpm" id="manual-rpm" type="number" min="0" max="10000" required></div><input type="range" data-gauge="rpm" aria-label="转速滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-oil">机油温度 °C</label><button type="button" class="pin" data-pin="oil" aria-pressed="false" aria-label="机油温度来源">游戏</button></div><input name="oil" id="manual-oil" type="number" min="-40" max="200" required></div><input type="range" data-gauge="oil" aria-label="机油温度滑块"></div>
+      <div class="gauge-control"><div class="channel"><div class="field-top"><label for="manual-fuel">油量 %</label><button type="button" class="pin" data-pin="fuel" aria-pressed="false" aria-label="油量来源">游戏</button></div><input name="fuel" id="manual-fuel" type="number" min="0" max="100" required></div><input type="range" data-gauge="fuel" aria-label="油量滑块"></div>
+      <div class="channel"><div class="field-top"><label for="manual-gear">挡位显示</label><button type="button" class="pin" data-pin="gear" aria-pressed="false" aria-label="挡位来源">游戏</button></div><select name="gear" id="manual-gear">
+        <option value="0">隐藏挡位</option><option value="11" selected>P</option><option value="12">R</option>
+        <option value="13">N</option><option value="14">D</option><option value="15">S</option>
+        <option value="1">M1</option><option value="2">M2</option><option value="3">M3</option><option value="4">M4</option>
+        <option value="5">M5</option><option value="6">M6</option><option value="7">M7</option><option value="8">M8</option>
+        <option value="9">M9</option>
+      </select></div>
+      <label>D / S 挡编号 · 0 隐藏<input name="gearNumber" type="number" min="0" max="9" value="0" required></label>
+      <div class="channel"><div class="field-top"><label id="mode-label">驾驶模式</label><button type="button" class="pin" data-pin="driveMode" aria-pressed="false" aria-label="驾驶模式来源">游戏</button></div><select name="driveMode">
+        <option value="0">隐藏</option><option value="1">Traction</option>
+        <option value="2" selected>Comfort</option><option value="4">Sport</option>
+        <option value="5">Sport+</option><option value="6">DSC off</option><option value="7">Eco Pro</option>
+      </select></div>
+    </div>
+    <div class="buttons">
+      <button type="submit">全部手动</button><span id="input-state">控制来源 —</span>
+
+    </div>
+  </form>
+
+</section>
+</div>
+<section id="modes" aria-label="驾驶模式快捷选择">
+  <div class="mode-title"><strong>MY MODES</strong><span>驾驶模式</span></div>
+  <button data-preset="auto"><span>游戏联动</span><small>AUTO</small></button>
+  <button data-preset="2"><span>舒适</span><small>COMFORT</small></button>
+  <button data-preset="4"><span>运动</span><small>SPORT</small></button>
+  <button data-preset="5"><span>运动增强</span><small>SPORT+</small></button>
+  <button data-preset="7"><span>节能</span><small>ECO PRO</small></button>
+</section>
+<section id="demo" aria-labelledby="test-title">
+  <div class="buttons">
+    <h2 id="test-title">仪表演示</h2>
+    <button data-action="selftest">点火自检</button>
+    <button data-action="sweep">扫表</button>
+    <button data-action="calibrate">三点校表</button>
+    <button data-action="replay">回放 10 秒</button>
+    <button data-action="drive">模拟驾驶</button>
+    <button data-action="tree">经典圣诞树 · 14 s</button>
+    <a href="#music">音乐与灯光秀 →</a>
+  </div>
+  <details class="nested" id="sweep"><summary>扫表预设</summary>
+    <div class="grid">
+      <label>曲线<select id="curve"><option value="0">经典</option><option value="1">同步</option><option value="2">交错</option></select></label>
+      <label>时长 ms<input type="number" id="duration" min="2000" max="8000" step="100" value="3600" required></label>
+      <label>幅度 %<input type="number" id="amplitude" min="30" max="100" value="90" required></label>
+      <button id="reset-sweep">恢复经典扫表</button><button data-action="sweep">应用并扫表</button>
+    </div>
+    <p class="plain">仅本次手动演示使用。自动开机自检沿用仪表设置。</p>
+  </details>
+  <details class="nested" id="music">
+    <summary>音乐跳针与圣诞树灯光秀</summary>
+    <div class="grid">
+      <label>演出方式<select id="music-mode">
+        <option value="stereo">音乐跳针 · 左右声道</option><option value="mirror">音乐跳针 · 双针镜像</option>
+        <option value="show">圣诞树 · 随歌</option><option value="score">圣诞树 · 专属编舞</option>
+      </select></label>
+      <label id="file-label">本地音频<input type="file" id="music-file" accept="audio/*"></label>
+      <label id="gain-label">灵敏度<input type="range" id="music-gain" min="1" max="8" value="3"></label>
+    </div>
+    <audio id="music-audio" preload="metadata"></audio>
+    <div class="buttons"><button id="music-play">播放</button><button id="music-stop" class="stop">停止</button>
+      <input type="range" aria-label="播放进度" id="timeline" disabled value="0" min="0" max="1" step="0.1"><output id="position">0:00</output>
+    </div>
+    <p class="plain" id="music-info"></p><p class="plain" id="music-state" role="status"></p>
+  </details>
+</section>
+<details id="lighting">
+  <summary>灯光开关</summary>
+  <div class="grid" id="lamps-base"></div>
+  <details class="nested"><summary>警告灯和小屏提示</summary>
+  <div class="grid" id="lamps-warnings"></div>
+  </details>
+  <div class="buttons"><button data-action="lamp-reset">恢复自动灯光</button></div>
+</details>
+<details id="mapping">
+  <summary>自动灯光与触发点</summary>
+  <form id="lamp-config">
+    <div class="grid" id="lamp-mapping"></div>
+    <p class="plain">最多 12 条。达到设定车速或转速时亮灯，低于设定值后熄灭。</p>
+    <div id="thresholds"></div>
+    <div class="buttons"><button type="button" id="add-threshold" disabled>添加触发点</button><button type="submit" id="save-lamp-config" disabled>保存灯光设置</button></div>
+  </form>
+  <p id="lamp-config-result" class="plain" role="status"></p>
+</details>
+<details id="settings-panel">
+  <summary>仪表设置</summary>
+  <form id="options" hidden>
+    <h3>驾驶联动 · 实验</h3>
+    <div class="grid">
+      <label class="check"><input type="checkbox" name="ignitionLink">点火与待机</label>
+      <label class="check"><input type="checkbox" name="followLights">亮度跟随近光</label>
+      <label class="check"><input type="checkbox" name="autoShift">按红线提示换挡</label>
+      <label class="check"><input type="checkbox" name="cruiseLink">巡航灯</label>
+    </div>
+    <label class="check"><input type="checkbox" name="legacyWarnings">兼容旧油压／电瓶映射（实际信号可能为高油温／停机，仅供对照）</label>
+    <details class="nested"><summary>CCE4 故障提示 · 实验</summary>
+      <p class="plain" id="fault-feed">等待 CCE4 数据。勾选允许联动。燃油车接通点火未启动时显示充电提示。</p>
+      <div class="grid" id="fault-bits"></div>
+    </details>
+    <div class="buttons"><button type="submit">保存驾驶联动</button></div>
+  </form>
+  <form id="settings">
+    <h3>全局量程与亮度</h3>
+    <div class="grid">
+      <label>车速上限 km/h<input name="speedMax" type="number" min="40" max="300" required></label>
+      <label>转速上限 rpm<input name="rpmMax" type="number" min="1000" max="10000" required></label>
+      <label>油温上限 °C<input name="oilMax" type="number" min="80" max="200" required></label>
+      <label>车速修正 %<input name="speedGain" type="number" min="70" max="130" required></label>
+      <label>转速修正 %<input name="rpmGain" type="number" min="70" max="130" required></label>
+      <label>油温修正 °C<input name="oilOffset" type="number" min="-30" max="30" required></label>
+      <label>油表空位 %<input name="fuelEmpty" type="number" min="0" max="30" required></label>
+      <label>油表满位 %<input name="fuelFull" type="number" min="70" max="100" required></label>
+      <label>换挡提示 rpm（0 关闭）<input name="shift" type="number" min="0" max="10000" required></label>
+      <label>白天亮度 %<input name="day" type="number" min="1" max="100" required></label>
+      <label>夜间亮度 %<input name="night" type="number" min="1" max="100" required></label>
+    </div>
+    <label class="check"><input name="metric" type="checkbox">开机自动应用公里和 L/100 km</label>
+    <h3>点火自检</h3>
+    <div class="grid">
+      <label>点火自检<select name="bootSequence">
+        <option value="0">关闭</option><option value="1">仅扫表</option><option value="2">灯检 + 扫表</option>
+      </select></label>
+      </div>
+    <details class="nested"><summary>高级设置与实验 CAN 功能</summary>
+    <div class="grid">
+    <label>转速编码<select name="rpmEncoding">
+        <option value="0">兼容：原版计数器（约 160 rpm/格）</option><option value="1">实验：16 位整字（不保留计数器）</option><option value="2">实验：12 位转速 + 4 位计数器</option>
+      </select></label>
+      <label>车速平滑<select name="speedSmoothing"><option value="0">关闭</option><option value="1">20 ms</option><option value="2">40 ms</option></select></label>
+      <label>转速平滑<select name="rpmSmoothing"><option value="0">关闭</option><option value="1">20 ms</option><option value="2">40 ms</option></select></label>
+      <label>指针刷新周期<select name="gaugePeriod">
+        <option value="40">40 ms（原版）</option><option value="33">33 ms</option>
+        <option value="25">25 ms</option><option value="20">20 ms</option><option value="10">10 ms（诊断）</option>
+      </select></label>
+      <label>0x2C4 报文<select name="dup2c4">
+        <option value="0">只发 MPG 帧</option><option value="1">只发水温帧</option><option value="2">两帧都发（诊断）</option>
+      </select></label>
+      <label>BC 按键脉宽 ms<input name="btnPulse" type="number" min="30" max="200" required></label>
+    </div>
+    <h3>EfficientDynamics</h3>
+    <div class="grid">
+      <label>ED 来源<select name="edMode">
+        <option value="0">关闭</option><option value="1">点亮（测试）</option><option value="2">跟随油门/刹车</option>
+      </select></label>
+    </div>
+    <p class="plain" id="ed-state">ED 状态 —</p>
+    <div class="buttons"><button type="button" data-action="ed-test">静态点亮 10 秒</button></div>
+    <h3>车门、引擎盖、后备箱</h3>
+    <div class="buttons">
+      <button type="button" data-lamp="引擎盖（CC 18）" data-lamp-on="1">引擎盖开</button>
+      <button type="button" data-lamp="引擎盖（CC 18）" data-lamp-on="0">引擎盖关</button>
+      <button type="button" data-lamp="后备箱（CC 19）" data-lamp-on="1">后备箱开</button>
+      <button type="button" data-lamp="后备箱（CC 19）" data-lamp-on="0">后备箱关</button>
+    </div>
+    <div class="grid">
+      <label>游戏联动<select name="openingsGame">
+        <option value="0">关闭（仅手动）</option><option value="1">引擎盖</option>
+        <option value="2">后备箱</option><option value="3">引擎盖 + 后备箱</option>
+      <option value="4">其它三门</option><option value="5">其它三门 + 引擎盖</option>
+        <option value="6">其它三门 + 后备箱</option><option value="7">全部开口</option></select></label>
+    </div>
+    <h3>胎压与 Auto Hold</h3>
+    <div class="grid">
+      <label class="check"><input name="tyreGlobal" type="checkbox">任一轮爆胎时同时点亮全局胎压 CC 142</label>
+      <label>各轮胎实验警告<select name="tyreIndividual"><option value="0">关闭</option><option value="1">启用</option></select></label>
+      <label>Auto Hold<select name="autoHoldMode">
+        <option value="0">关闭</option><option value="1">跟随游戏（CC 57）</option>
+        <option value="2">跟随游戏（CC 58）</option><option value="3">停车并踩刹车（模拟）</option>
+      </select></label>
+    </div>
+    <h3>启动静噪与网关保活</h3>
+    <label class="check"><input name="startupQuiet" type="checkbox">启动期清理台架无关的制动类提示</label>
+    <div class="grid" id="keepalive-list"></div>
+    <input type="hidden" name="keepAlive">
+    </details>
+    <div class="buttons">
+      <button type="submit">保存设置</button>
+      <button type="button" data-action="day">白天亮度</button>
+      <button type="button" data-action="night">夜间亮度</button>
+      <button type="button" data-action="metric-test">测试油耗单位</button>
+      <button type="button" data-action="metric-f3x">试切公里和 L/100 km</button>
+      <button type="button" data-action="imperial-test">试切英里和 mpg</button>
+    </div>
+  </form>
+  <form id="language">
+    <label>仪表语言码<input name="language" type="number" min="0" max="255" required></label>
+    <p class="plain">英文 2。中文候选 11 尚未在本表确认。</p>
+    <div class="buttons"><button name="save" value="0" type="submit">试发语言</button><button name="save" value="1" type="submit">保存为开机语言</button></div>
+  </form>
+<details class="nested" id="fuel-panel">
+  <summary>油表标定</summary>
+  <form id="fuel-curve">
+    <div class="grid">
+      <label>左侧空箱<input name="empty" type="number" min="0" max="12000" required></label>
+      <label>左侧半箱<input name="half" type="number" min="0" max="12000" required></label>
+      <label>左侧满箱<input name="full" type="number" min="0" max="12000" required></label>
+      <label>右侧空箱<input name="rightEmpty" type="number" min="0" max="12000" required></label>
+      <label>右侧半箱<input name="rightHalf" type="number" min="0" max="12000" required></label>
+      <label>右侧满箱<input name="rightFull" type="number" min="0" max="12000" required></label>
+      <label>正常油量报文<select name="format"><option value="1">F20 五字节</option><option value="2">6WA 六字节</option></select></label>
+    </div>
+    <div class="buttons"><button type="submit">保存油表标定</button></div>
+    <p class="plain">左右两侧分别保持单调。历史实测满位 1024、半位 4500，空位 9500 为外推值。</p>
+  </form>
+</details>
+</details>
+<details id="diagnostics"><summary>诊断与测试</summary>
+<div class="readings">
+  <h3>数据来源</h3><div id="sources"></div>
+  <h3>车辆信号</h3><div id="signals"></div>
+  <h3>仪表通信</h3><div id="communication"></div>
+</div>
+<p class="plain" id="can-detail"></p>
+<p class="plain" id="extra-state"></p>
+<p class="plain" id="units"></p>
+<details id="turn-quiet" class="nested">
+  <summary>实体转向静音</summary>
+  <p class="plain" id="turn-quiet-state" role="status">读取转向设置</p>
+  <div class="buttons">
+    <button data-action="turn-mute">关闭实体转向箭头和声音</button>
+    <button data-action="turn-restore">恢复实体转向</button>
+  </div>
+  <p class="plain">历史 A/B 试验均未保留箭头。仅供复核，每次持续 8 秒。</p>
+  <div class="buttons">
+    <button data-action="turn-trial-a">左转测试 A</button>
+    <button data-action="turn-trial-b">左转测试 B</button>
+    <button data-action="stop" class="stop">停止测试</button>
+  </div>
+</details>
+<details id="lamp-test" class="nested">
+  <summary>逐项灯光测试</summary>
+  <p class="plain">退出驾驶后测试。每项持续 12 秒，请查看实体仪表并记录结果。</p>
+  <label>测试项目<select id="lamp-case"></select></label>
+  <p class="plain" id="lamp-method"></p>
+  <div class="buttons">
+    <button id="lamp-run">测试选中的灯</button>
+    <button id="lamp-cancel" class="stop">结束本项</button>
+    <button id="lamp-next" type="button">下一个未记录</button>
+  </div>
+  <p class="plain" id="lamp-progress" role="status"></p>
+  <label>观察结果<select id="lamp-observation">
+    <option value="">未记录</option><option>独立指示灯亮</option><option>只有液晶提示</option>
+    <option>指示灯和液晶都响应</option><option>其他灯或图标变化</option><option>没反应</option><option>未能执行</option>
+  </select></label>
+  <label>备注（可选）<input id="lamp-note" maxlength="200" placeholder="例如：右侧黄色 ABS 图标"></label>
+  <div class="buttons"><button id="lamp-save">保存并继续</button><button id="lamp-export">导出结果 JSON</button></div>
+  <label>导入以前的灯光测试记录<input id="lamp-import" type="file" accept=".json,application/json"></label>
+  <p class="plain" id="lamp-saved" role="status"></p>
+</details>
+  <div class="buttons">
+    <button data-action="cruise-test">巡航灯实验 · 8 秒</button>
+    <button data-action="steering">方向盘 BC 单击</button>
+    <button data-action="steering-long">BC 长按 1.2 秒</button>
+    <button data-action="steering-burst">BC 连击 5 次</button>
+  </div>
+  <div class="buttons"><button data-action="drivetrain-clear">清除变速箱提示（测试）</button></div>
+</details>
+</main>
+<p id="result" role="status"></p>
+<script>
+(() => {
+'use strict';
+{{SCRIPT}}
+})();
+</script>
+</body>
+</html>

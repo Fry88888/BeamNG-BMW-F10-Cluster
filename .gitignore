@@ -1,0 +1,14 @@
+/.toolchain/
+/CarCluster/
+/backup/
+/logs/
+/firmware/
+/firmware-daily/
+/firmware-diagnostic/
+*.zip
+*.tmp
+*.log
+*.pyc
+__pycache__/
+.env
+.workbuddy/
