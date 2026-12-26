@@ -1,30 +1,61 @@
-# BeamNG-BMW-F10-Cluster
+<p align="center"><img src="docs/assets/f10.svg" width="100%" alt="BeamNG.drive × BMW F10 · ESP32 CAN · Illustrated gauges"></p>
 
-[简体中文](README.md) · English · [Build guide](docs/DEVELOPMENT.md)
+<div align="center">
 
-Drive the speedometer, tachometer, gear indicator and lamps on a BMW F10 cluster from BeamNG.drive. The browser dashboard also lets you move the needles manually and check incoming telemetry.
+**Drive in BeamNG.drive and watch a real BMW F10 cluster respond on your desk.**
 
-**Bench setup** · Johnson Controls 9291408-01, 4 MB ESP32 and 8 MHz MCP2515. Other clusters may have different lamps, displays or buttons. Keep this setup separate from any road vehicle.
+[简体中文](README.md) · English · [Installation](docs/START.en.md) · [Build guide](docs/DEVELOPMENT.md)
 
-## Download the BeamNG mod
+<a href="https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/BMW-F10-Daily-20261218.zip"><img width="288" src="docs/assets/en.svg" alt="Download player pack"></a>
 
-[CCE4 (default)](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408-cce4.zip) · [CCE3](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408.zip) · [Releases](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases)
+**[Player pack](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/BMW-F10-Daily-20261218.zip)**　·　[CCE4](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408-cce4.zip)　·　[CCE3](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408.zip)　·　[SHA-256](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/SHA256SUMS.txt)　·　[Releases](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases)
 
-Already running compatible firmware? Exit the game, copy one unopened ZIP into the active user folder's mods directory and follow step 5 below. Neither mod contains firmware. See the [build guide](docs/DEVELOPMENT.md) if you do not have the player pack.
+</div>
 
-## Windows installation for existing player packs
+> [!IMPORTANT]
+> **Bench only.** Designed for the Johnson Controls **9291408-01** standard F10 cluster, a 4 MB ESP32 and an 8 MHz MCP2515. Do not connect to a road vehicle. The banner illustrates sample readings.
 
-1. Locate your copy of BMW-F10-Daily-20261218.zip and extract the entire package into a writable folder. Open `Panorama-preview.html` for a simulated preview. Review the [wiring notes in Chinese](hardware-wiring.md) and verify your board before connecting power.
-2. **Flashing replaces the partition table and firmware.** Use a dedicated board. With power disconnected, temporarily disconnect D2 from INT as described in the package. Connect USB only, close serial monitors and run `1-Flash.cmd`. Check the COM port before typing `FLASH`. Keep the backup. Stop on an unknown partition or error. After success disconnect power, restore the connection and verify the wiring before powering the bench.
-3. For first setup, connect to the CarCluster access point using the default credentials in section three of `README.txt`. Open `http://192.168.4.1/` to select a 2.4 GHz network. Join the same trusted LAN and open the [dashboard](http://carcluster.local/bench). If name resolution fails, use the device IP followed by `/bench`. Try manual mode (全部手动), then restore game control (全部跟随游戏).
-4. Exit BeamNG.drive. Open the active user folder from the launcher. Run `2-Install-Mod.cmd` and select its `mods` directory, or copy the inner ZIP from the package's `mods` folder there without unpacking it.
-5. Enable the mod. Under **Options → Other → Protocols**, enable OutGauge UDP and other protocols. Enter the cluster IP without a URL prefix and use port **1102**. Load a vehicle and check the tachometer.
+## 🏁 Choose your starting point
 
-## Choose one protocol
+| Goal | Download | Next step |
+| --- | --- | --- |
+| Preview without hardware | Player pack | Extract it and open `Panorama-preview.html` for simulated data |
+| Set up a Windows bench | Player pack | Read the [installation guide](docs/START.en.md) before flashing. Firmware and both mods are included |
+| Update a mod | **One** of CCE4 or CCE3 | Keep the mod zipped. Remove the previous version before installing |
+| Modify the firmware | [Source](firmware-extension) | Use the [pinned build instructions](docs/DEVELOPMENT.md) |
 
-CCE4 in `mods/` is the package default and adds more fault, redline and reload information. For the basic extension, remove CCE4 and use CCE3 from `optional/`. Never enable both.
+## 🎛 What moves on the bench?
 
-If only manual mode works, check game control, the destination IP, UDP port and network isolation. For missing lights or door signals, try another vehicle. Available signals vary by model.
+| Instrument | Try this | What to expect |
+| --- | --- | --- |
+| Speed and RPM | Hold 60 km/h in manual mode | Compare the pointer with the scale. Smoothing is independent for each gauge |
+| Fuel and temperature | Set fuel to half, then return to game control | The small temperature gauge reads oil, not coolant. The LCD can show coolant separately |
+| Transmission | Switch between automatic and manual | P, R, N, D, S and M are supported. Some higher gears are displayed as 8 |
+| Lighting | Toggle high beams and indicators | Muting the physical indicators also hides the arrows |
+| Driving modes | Select Comfort or Sport | The Panorama theme changes with the mode. Automatic changes need vehicle data |
+| Body and faults | Open the driver's door | Check the input in diagnostics first. A received signal does not guarantee a dedicated lamp |
+
+## 🎵 Try it without the game
+
+Open the [local demo tab](http://carcluster.local/bench#demo) on a configured bench. Run a 14-second simulated drive, compare three needle sweeps, or use a local audio file to drive speed and RPM from separate channels. Stop the demo and restore game control before driving again.
+
+## 📡 From game to gauges
+
+OutGauge supplies basic telemetry. CCE adds vehicle-specific signals on the same UDP destination. The ESP32 also hosts a local dashboard, so you can test the hardware before installing the mod.
+
+```text
+BeamNG.drive  →  UDP 1102  →  ESP32  →  MCP2515  →  CAN  →  F10
+                              ↑
+                       Browser /bench
+```
+
+## 🔬 Bench record
+
+The 7 December 2026 log covers **42 checks** on one 9291408-01 cluster. **34 produced a visible response** (11 lamp only, 10 lamp and LCD, 13 LCD only), six produced no response and two were unrecorded. These are manual observations, not a count of automatic features supported by every vehicle. [Detailed results in Chinese](docs/FEATURES.md)
+
+## 📚 Guides
+
+[Install and troubleshoot](docs/START.en.md) · [Build from source](docs/DEVELOPMENT.md) · [Packet layout (中文)](docs/CCE-protocol.md) · [Demo modes (中文)](docs/9291408-show.md)
 
 **Network and version** · The upstream web server includes a shared example key. Use a trusted LAN, keep the device off the public internet and do not rely on the bundled certificate for identity. This package uses the 2026-12-18 Daily build. No fresh compilation, in-game test or hardware test was performed for this publication.
 
