@@ -1,4 +1,8 @@
-# BeamNG MOD 车型开口诊断
+# 车门、引擎盖和后备箱不跟随游戏怎么办？
+
+[回到安装手册](START.zh.md) · [在网页上看车辆信号](WORKSHOP.zh.md)
+
+先用一辆原厂车试开关车门。如果只有某辆 MOD 车读不到状态，再检查下面的映射。
 
 模组优先使用此车型配置已保存的映射，然后查找已知控制器键名。需要推断时，只有一个候选且键名明确包含部件、位置与开关含义才会自动使用。多个候选显示 `ambiguous`。普通锁止状态、交互指令、破损或灯光字段不会自动绑定。已有四门、两门和左右分体盖板的解析仍有效。
 
@@ -11,7 +15,7 @@ cc = require("protocols/carcluster_9291408").openings
 cc.status()
 ```
 
-状态用 `open`、`closed`、`unknown` 表示，后面显示来源键和匹配方法。每次开关测试后可以运行 `cc.packet()` 查看游戏侧已构造的 CCE3 快照。在 ESP32 的扩展控制台查看 CCE3 是否在线和开口位图，确认是否收到了这些状态。 [BeamNG 调试控制台说明](https://documentation.beamng.com/modding/programming/debugging/)
+状态用 `open`、`closed`、`unknown` 表示，后面显示来源键和匹配方法。每次开关测试后可以运行 `cc.packet()` 查看发送端最近一次记录的开口位图和序号。再到 ESP32 的「诊断与测试 → 车辆信号」核对接收结果。 [BeamNG 调试控制台说明](https://documentation.beamng.com/modding/programming/debugging/)
 
 ## 给 MOD 车标定
 
@@ -28,5 +32,4 @@ cc.status()
 
 `cc.cancel()` 放弃当前诊断。`cc.forget("frontLeft")` 只移除当前车型配置的左前门映射，之后恢复自动识别。映射保存在 BeamNG 用户目录的 `settings/carcluster_openings.json`，保存时进行原子写入和读回验证。配置路径与可用的零件选择用于隔离映射。
 
-诊断采样要求同一个二值信号能跟随两次开关变化。只播放动画或没有公开状态的 MOD 车需要对应车型的适配。模块继续使用 CCE3；当前固件只能传递车门组有效位，逐项「未知」保留在车辆诊断里。
-
+诊断采样要求同一个二值信号能跟随两次开关变化。只播放动画或没有公开状态的 MOD 车需要对应车型的适配。CCE3 使用车门组有效位，逐项「未知」请在车辆侧核对。CCE4 另有 `openingsKnown` 位图，可分辨每个位置已知还是未知。

@@ -1,12 +1,36 @@
-# 从源码构建 · Build from source
+# Build from source · 从源码构建
 
-[中文首页](../README.md) · [English](../README.en.md)
+[中文首页](../README.md) · [English](../README.en.md) · [CCE protocol](CCE-protocol.md) · [Show API](SHOW-API.md)
 
-在 Windows PowerShell 中从仓库根目录执行。安装 Git、tar 和 Python 3。把 Arduino CLI 1.2.0 的 arduino-cli.exe 放在 `.toolchain/ide/` 下。脚本使用项目内的板包目录，不会自动使用系统 IDE 的板包。
+只想把仪表接到游戏？用 [Windows 完整包](START.zh.md)。下面的步骤供修改源码时使用，都从仓库根目录的 PowerShell 执行。
 
-Run from the repository root in Windows PowerShell with Git, tar and Python 3 available. Place Arduino CLI 1.2.0 under `.toolchain/ide/`. The scripts use project-local packages. Start with an empty CarCluster directory or an existing Git clone containing the pinned revision.
+For prebuilt firmware, use the [Windows guide](START.en.md). Run the commands below from the repository root in PowerShell. None of these commands flash a board.
+
+## 只改模组 / Package the mod
+
+只需 Python 3 和 PowerShell。两条命令独立运行，按需选一条。加上 `-PackageOnly` 不会向游戏目录安装文件。
+
+With Python 3 and PowerShell available, choose one command. Both leave the game directory untouched.
 
 ~~~powershell
+# CCE4 → beamng-mod/carcluster_9291408-cce4.zip
+.\Install-BeamNG-Mod.ps1 -PackageOnly -Protocol CCE4
+
+# CCE3 → beamng-mod/carcluster_9291408.zip
+.\Install-BeamNG-Mod.ps1 -PackageOnly
+~~~
+
+源码脚本默认 CCE3。玩家包里的安装器默认 CCE4。请按[来源与文件名](START.zh.md#mod)核对，游戏中只保留一份。
+The script defaults to CCE3. The Windows pack installs CCE4. Check [the filename mapping](START.en.md#mod) before switching.
+
+## 编译 Daily / Build Daily firmware
+
+安装 Git、tar 和 Python 3。将 Arduino CLI 1.2.0 的 `arduino-cli.exe` 放在 `.toolchain/ide/` 下。板包和缓存保存在项目内，系统 Arduino IDE 的板包不会自动被复用。
+
+Install Git, tar and Python 3. Place Arduino CLI 1.2.0 under `.toolchain/ide/`. The PowerShell setup uses project-local packages and caches. Use the same shell for the entire block.
+
+~~~powershell
+New-Item -ItemType Directory -Force -Path .toolchain/data,.toolchain/downloads,.toolchain/sketchbook | Out-Null
 if (!(Test-Path .\CarCluster)) {
     git clone https://github.com/r00li/CarCluster.git CarCluster
 }
@@ -15,32 +39,21 @@ git -C CarCluster cat-file -e "$revision^{commit}"
 if ($LASTEXITCODE -ne 0) { throw "Missing upstream revision $revision" }
 . .\Arduino-Local.ps1
 & $arduinoCli.FullName core update-index
+if ($LASTEXITCODE) { throw "Board index failed" }
 & $arduinoCli.FullName core install esp32:esp32@3.3.4
+if ($LASTEXITCODE) { throw "ESP32 core install failed" }
 .\Build-Firmware.ps1 -Variant Daily
 ~~~
 
-Daily 输出在 `firmware-daily/`。脚本使用 git archive 导出固定提交，再通过 prepare.py 嵌入网页与扩展。不要在已生成的目录重复应用补丁。
+检查 `firmware-daily/` 里的镜像和 `SHA256SUMS.txt`。构建目标为 ESP32 4 MB、min_spiffs、DIO、40 MHz。脚本按 [CarCluster.commit](../CarCluster.commit) 导出固定的上游源码，再运行 [prepare.py](../firmware-extension/prepare.py)。请编辑仓库中的维护源，下一次构建会重新生成 Arduino 草图。
 
-The Daily output goes to `firmware-daily/`. The script exports the pinned Git revision and embeds the web assets and extensions. The generated sketch in the player pack is a build snapshot. Edit the maintenance sources here instead.
+Look for images and a checksum list under `firmware-daily/`. Daily targets a 4 MB ESP32 with min_spiffs, DIO and 40 MHz flash. The build exports the pinned Git revision and generates a fresh sketch. Edit the maintained source here, not the generated sketch in the player pack.
 
-## 仅打包模组 · Package mods without installing
+## 改动入口 / Source map
 
-~~~powershell
-.\Install-BeamNG-Mod.ps1 -PackageOnly
-.\Install-BeamNG-Mod.ps1 -PackageOnly -Protocol CCE4
-~~~
-
-输出在 `beamng-mod/`。这次整理仅做文件核对，未从干净环境复编。 These instructions have not been verified with a clean build for this release.
-
-## 源码地图 · Where to make changes
-
-| 位置 / Location | 用途 / Purpose |
-| --- | --- |
-| [prepare.py](../firmware-extension/prepare.py) | 把维护源应用到导出的上游副本。Applies patches to the exported upstream tree. |
-| [web/](../firmware-extension/web) | 控制台的 HTML、样式和脚本。The build embeds these assets into the sketch. |
-| [Lua sender](../beamng-mod/lua/vehicle/protocols/carcluster_9291408.lua) | 采集游戏信号，打包扩展数据。Reads vehicle signals and creates CCE packets. |
-| [BenchProtocol.h](../firmware-extension/BenchProtocol.h) | 接收端字段定义。Keep byte offsets aligned with the [protocol table](CCE-protocol.md) and sender. |
-| [tools/](../tools) | 测试、配置与诊断工具。Some checks require local fixtures or hardware. |
+- **网页 / Dashboard** — [web/](../firmware-extension/web) 的资源在构建时嵌入固件。Rebuild the firmware to embed changes to dashboard scripts or styles.
+- **游戏信号 / Telemetry** — [Lua sender](../beamng-mod/lua/vehicle/protocols/carcluster_9291408.lua) → [packet layout](CCE-protocol.md) → [ESP32 decoder](../firmware-extension/BenchProtocol.h). 改字段时同步更新两端与[测试向量](../tools/cce_vectors.py)。Keep both ends and the test vectors in sync.
+- **仪表 / Bench** — [BenchFeatures.cpp](../firmware-extension/BenchFeatures.cpp) 处理混合联动、触发规则和演示。See the [show API and tests](SHOW-API.md) for timing and audio work.
 
 ## 编译失败时 · Troubleshooting
 
@@ -51,6 +64,6 @@ The Daily output goes to `firmware-daily/`. The script exports the pinned Git re
 
 ## 验证边界 · Verification scope
 
-构建成功后，在 firmware-daily 目录对照 SHA256SUMS.txt 核对本次生成的镜像。不同路径、工具链和构建时间可能改变二进制结果。发布附件的哈希只适用于原始下载文件。
+完整测试还依赖未随仓库发布的历史灯测 JSON。上述构建步骤未在干净环境复编验证。构建成功后，在 firmware-daily 目录对照 SHA256SUMS.txt 核对本次生成的镜像。不同路径、工具链和构建时间可能改变二进制结果。发布附件的哈希只适用于原始下载文件。
 
-The release hashes identify the published downloads. A local rebuild can differ. The full bench_tests.py suite reads private historical files such as logs/BMW-9291408-01-lamp-tests.json, which are excluded from this repository. The [lamp table](FEATURES.md) summarizes observations and is not a machine-readable fixture.
+The build steps have not been verified in a clean environment. The release hashes identify the published downloads. A local rebuild can differ. The full bench_tests.py suite also requires historical lamp-test JSON that is not distributed with the source. The [lamp table](FEATURES.md) summarizes observations and is not a machine-readable fixture.

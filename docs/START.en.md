@@ -1,52 +1,68 @@
-# Windows bench setup · Daily 2026-12-18
+# Set up a BMW F10 cluster on Windows
 
-[Home](../README.en.md) · [中文](START.zh.md) · [Downloads](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/tag/daily-2026-12-18)
+[Home](../README.en.md) · [简体中文](START.zh.md) · [Wiring](WIRING.en.md) · [Daily 2026-12-18](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/tag/daily-2026-12-18)
 
-## Before you begin
+If your board already runs compatible firmware, [skip to the mod](#mod). No hardware yet? The [browser demo](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/) runs on simulated data and cannot control a cluster.
 
-Use a dedicated 4 MB ESP32 board, the 8 MHz MCP2515 variant and a compatible 9291408-01 bench. Check the [wiring reference](../hardware-wiring.md) against your actual parts. Stop if the connector orientation or voltage levels are uncertain. No Arduino IDE or Git is required for the player pack.
+## 1. Flash the ESP32
 
-**Check the download.** Download SHA256SUMS.txt beside the ZIP. Open PowerShell in the download directory and run the following command. The result must match the line for that filename, ignoring letter case. If it differs, download again before running any installer.
+Read the [bench wiring guide](WIRING.en.md) first. These steps assume a **4 MB ESP32, an 8 MHz MCP2515 and a 9291408-01 cluster** on a standalone bench. Use a dedicated blank board or a matching board with a known compatible partition layout.
+
+Download [BMW-F10-Daily-20261218.zip](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/BMW-F10-Daily-20261218.zip). Extract the whole archive to a writable folder. Look for `1-Flash.cmd`, `2-Install-Mod.cmd` and `README.txt`. GitHub’s automatic source archives do not include the installers. The player pack requires no Git, Arduino IDE or Python.
+
+<details>
+<summary>Verify the download before flashing</summary>
+
+Open PowerShell in your downloads folder and run this command.
 
 ~~~powershell
 Get-FileHash .\BMW-F10-Daily-20261218.zip -Algorithm SHA256
 ~~~
 
-## Install on Windows
+Compare the result with the matching filename in [SHA256SUMS.txt](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/SHA256SUMS.txt). Ignore letter case. If the values differ, download the file again before continuing.
 
-1. Download `BMW-F10-Daily-20261218.zip` from **Releases** and extract the entire package into a writable folder. Open `Panorama-preview.html` for a simulated preview. Review the [wiring notes in Chinese](../hardware-wiring.md) and verify your board before connecting power.
-2. **Flashing replaces the partition table and firmware.** Use a dedicated board. With power disconnected, temporarily disconnect D2 from INT as described in the package. Connect USB only, close serial monitors and run `1-Flash.cmd`. Check the COM port before typing `FLASH`. Keep the backup. Stop on an unknown partition or error. After success disconnect power, restore the connection and verify the wiring before powering the bench.
-3. For first setup, connect to the CarCluster access point using the default credentials in section three of `README.txt`. Open `http://192.168.4.1/` to select a 2.4 GHz network. Join the same trusted LAN and open the [dashboard](http://carcluster.local/bench). If name resolution fails, use the device IP followed by `/bench`. Try manual mode (全部手动), then restore game control (全部跟随游戏).
-4. Exit BeamNG.drive. Open the active user folder from the launcher. Run `2-Install-Mod.cmd` and select its `mods` directory, or copy the inner ZIP from the package's `mods` folder there without unpacking it.
-5. Enable the mod. Under **Options → Other → Protocols**, enable OutGauge UDP and other protocols. Enter the cluster IP without a URL prefix and use port **1102**. Load a vehicle and check the tachometer.
+</details>
 
-## Choose one protocol
+> **Flashing replaces the partition table and firmware.** Stop if you cannot identify the port or the tool reports an unknown layout. Do not force an erase. Keep the full backup and matching checksum in `backup` private. Restore it only to the original board. Never share configuration exports or OTA passwords.
 
-CCE4 in `mods/` is the package default and adds more fault, redline and reload information. For the basic extension, remove CCE4 and use CCE3 from `optional/`. Never enable both.
+1. Disconnect both the cluster's 12 V supply and USB. Temporarily disconnect **D2 from INT**. Plug in only the ESP32 USB cable and close serial monitors.
+2. Find the new COM port in Windows Device Manager. Run `1-Flash.cmd`. Enter the port, check the target and type `FLASH` in uppercase. The tool checks the files and board, then backs up the board before writing. Leave USB connected throughout.
+3. Wait for **刷写完成** (flash complete). Disconnect USB, restore the D2–INT connection with power off and verify wiring and polarity before reconnecting USB and powering the cluster. Save any error text and backups if flashing stops.
 
-If only manual mode works, check game control, the destination IP, UDP port and network isolation. For missing lights or door signals, try another vehicle. Available signals vary by model.
+## 2. Join Wi-Fi and move the needles
 
-## Check one link at a time
+On first setup, join the `CarCluster` hotspot. Section 三 of the bundled `README.txt` lists the default password after 密码. Open `http://192.168.4.1/` and choose a **2.4 GHz** network. A configured board may already have joined your router.
 
-| Symptom | First check | Next check |
+Return your computer or phone to the same trusted LAN. Open the [device dashboard](http://carcluster.local/bench). If that name fails, find the ESP32 in your router's client list and open `http://<device-IP>/bench` with the address substituted. The firmware contains a shared example key. Keep the device off the public internet.
+
+Note the **cluster IP** at the top. Select 全部手动 (manual), set speed to **60 km/h** and RPM to **2000**. Check that both needles respond, then select 全部跟随游戏 (return all channels to game control). Leave the game closed for this check.
+
+<a id="mod"></a>
+
+## 3. Install one mod
+
+Exit BeamNG.drive completely. Use the launcher to locate the **active user folder**. Move any older CarCluster mods out of its `mods` directory and keep a backup.
+
+**With the player pack**, run `2-Install-Mod.cmd` and paste the full path to that existing `mods` directory. This installs CCE4. The installer stops if the destination file already exists.
+
+**For a manual install or update**, pick one ZIP below. The names differ by source. Copy it into the game's `mods` folder without extracting it. Do not copy the outer player pack.
+
+| Version | Inside the player pack | Standalone download |
 | --- | --- | --- |
-| No COM port | Use a USB data cable and check Device Manager | Identify the port that appears when the dedicated board connects. Close serial tools |
-| Flash fails or partition is unknown | Stop and save the error message | Keep the backup and matching SHA-256 file. Do not force an erase |
-| Dashboard will not load | Use the device IP followed by /bench | Check that the computer can reach the board on the same LAN |
-| Dashboard updates but the needles do not | Check manual mode and CAN error counters | Disconnect power before reviewing the wiring, oscillator and termination |
-| Basic readings only | Keep OutGauge enabled | Check the mod manager, the other protocols setting and that only one CCE version is loaded |
-| Lamp works manually but not in game | Inspect the vehicle signals in diagnostics | Try another vehicle. Missing data means unknown, not necessarily off |
+| CCE4 for redline, detailed faults and per-signal availability | `mods/carcluster_9291408.zip` | [carcluster_9291408-cce4.zip](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408-cce4.zip) |
+| CCE3 for firmware that only supports the older extension | `optional/carcluster_9291408.zip` | [carcluster_9291408.zip](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/download/daily-2026-12-18/carcluster_9291408.zip) |
 
-## First drive and recovery
+## 4. Point BeamNG.drive at the cluster
 
-1. In manual mode set 60 km/h and 2,000 rpm, then compare both needles. This isolates the display from the game.
-2. Switch all channels back to game control. With a vehicle loaded, rev the engine while stationary, then move slowly. Test a turn signal and high beams separately.
-3. Check ignition and drive mode last. If a single signal is absent, compare another vehicle before changing the hardware.
+1. Launch the game and enable only your chosen version in the mod manager.
+2. Under **Options → Other → Protocols**, enable **OutGauge UDP** and **other protocols**. Use the IP you noted in step 2 and port **1102**. Enter only the IP. Leave out the URL prefix and path, and do not use the setup hotspot address.
+3. Load a vehicle. Rev the engine at rest, then drive slowly to check the speedometer. Open a door and look at 诊断与测试 → 车辆信号 (Diagnostics → Vehicle signals). Available signals vary by vehicle. You can close the dashboard while driving.
 
-Keep the full-flash backup and matching checksum private. A restore overwrites the board. Only use the backup from that exact board. To transfer settings between boards, use the profile tool instead of a flash image. Export the destination settings first.
+## If something stops working
 
-Try the [illustrated bench exercises](WORKSHOP.en.md) to check the three needle positions or make a lamp flash at 6000 rpm.
+- **No serial port.** Try a USB data cable and check the board's serial driver in Device Manager. The reference board uses a CH340.
+- **Dashboard moves but the cluster stays still.** Look at the CAN error counters under 仪表通信. Disconnect power before checking [power, wake, ground, H/L, crystal and termination](WIRING.en.md).
+- **Manual control works, but game input does not.** Select 全部跟随游戏. Check the UDP destination and port, then make sure your router allows devices on the LAN to communicate.
+- **Speed works but doors or drive modes do not.** Check the mod and other protocols. Try a second vehicle. Unknown means the board has insufficient data. [Read a signal example](WORKSHOP.en.md).
 
-### Source and package differences
-
-The packaged mod in mods is CCE4. The standalone build script defaults to CCE3. CCE4 uses 40-byte packets and CCE3 uses 20-byte packets. Both share the same UDP target with OutGauge. The [build guide](DEVELOPMENT.md) gives the explicit commands for each version.
+Next, [check the gauges or configure a shift light](WORKSHOP.en.md), or [use the needles to play along with music](SHOW.en.md). When moving settings between boards, export the destination settings first. See section 五 of the bundled instructions.

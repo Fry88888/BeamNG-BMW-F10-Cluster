@@ -4,25 +4,27 @@
 `firmware-extension/BenchProtocol.h` 的共同依据。两侧的字段偏移由编译期
 `static_assert` 和 `tools/bench_tests.py` 双重校验，改协议必须同时改三处。
 
+[开发指南](DEVELOPMENT.md) · [只安装模组](START.zh.md#mod)
+
 ## 1. 传输方式
 
 | 项 | 值 |
 |---|---|
-| 承载 | UDP，与 BeamNG 官方 OutGauge 同一个 IP 与端口（本机 `:1102`） |
+| 承载 | UDP，与 BeamNG 官方 OutGauge 同一个 IP 与端口（端口 `1102`） |
 | 发送方 | BeamNG 用户协议模组 `carcluster_9291408.lua`，默认 30 Hz |
 | 接收方 | ESP32 `AsyncUDP` 单入口 `benchReceiveOutGauge()` |
 | 分流依据 | 前 4 字节 magic + **精确长度**；长度不匹配一律丢弃 |
 | 字节序 | 小端（ESP32 与 BeamNG 均为小端，协议显式规定，不依赖编译器） |
 | 对齐 | 结构内无填充（`#pragma pack(1)` 校验），多字节字段均落在偶地址 |
 
-接收端支持 CCE1（12 B）、CCE2（14 B）、CCE3（20 B）、CCE4（40 B）。默认包为 CCE3，适配旧固件。通过打包参数显式选用单个自包含版本，二者均与独立的 OutGauge 配合。未实现伴随包或自动协商，避免扩展信息与不同车辆的 CCE3 拼接。旧固件遇到 CCE4 会丢弃它，保留 OutGauge。
+接收端支持 CCE1（12 B）、CCE2（14 B）、CCE3（20 B）、CCE4（40 B）。Windows 完整包默认安装 CCE4。源码打包脚本不传 `-Protocol` 时生成 CCE3，供需要旧协议的固件使用。通过打包参数显式选用单个自包含版本，二者均与独立的 OutGauge 配合。未实现伴随包或自动协商，避免扩展信息与不同车辆的 CCE3 拼接。旧固件遇到 CCE4 会丢弃它，保留 OutGauge。
 
 ~~~powershell
 .\Install-BeamNG-Mod.ps1 -PackageOnly
 .\Install-BeamNG-Mod.ps1 -PackageOnly -Protocol CCE4
 ~~~
 
-第二条命令在项目内额外生成 `beamng-mod/carcluster_9291408-cce4.zip`。要安装某一版，完全退出游戏后去掉该命令的 `-PackageOnly`，两者在游戏中使用同一目标文件名，不能手工并存。回退运行默认安装。
+第二条命令在项目内额外生成 `beamng-mod/carcluster_9291408-cce4.zip`。要安装某一版，完全退出游戏后去掉该命令的 `-PackageOnly`，两者在游戏中使用同一目标文件名，不能手工并存。切换协议前先移出旧 ZIP。
 
 ## 2. 包结构
 
@@ -52,7 +54,7 @@
 | 12 | u8 | engineRunning（0/1，0xFF 未知） |
 | 13 | u8 | tyres（bit0 FL、1 FR、2 RL、3 RR） |
 
-### CCE3（20 字节，默认兼容版）
+### CCE3（20 字节，兼容版）
 
 | 偏移 | 类型 | 字段 | 说明 |
 |---|---|---|---|
@@ -89,7 +91,7 @@
 `damage` 位（预留，本版 Lua 一律送 0 且不置 DAMAGE 位）：
 bit0 发动机过热、bit1 传动系、bit2 燃油系统、bit3 蓄电池。
 
-### CCE4（40 字节，可选实验版）
+### CCE4（40 字节，完整包所用版本，部分信号为实验功能）
 
 除了 magic 改成 ASCII `CCE4`，偏移 0–19 沿用 CCE3，保留 `validMask=0x07FF` 和 `damage` 高位限制。默认模组继续置 damage 为零。每帧携带下述完整尾部，版本之间不会拼接数据。
 
@@ -113,8 +115,8 @@ bit0 发动机过热、bit1 传动系、bit2 燃油系统、bit3 蓄电池。
 ### 为什么油门/刹车不在这套协议里
 
 BeamNG 官方 OutGauge 结构本身就带 `throttle`（偏移 48）、`brake`（52）、
-`clutch`（56），本机固件已直接解析这三个字段（见
-[官方协议](https://www.documentation.beamng.com/modding/protocols/)）。把它们再塞进
+`clutch`（56），固件已直接解析这三个字段（见
+[官方协议](https://documentation.beamng.com/modding/protocols/)）。把它们再塞进
 CCE3 只会重复传输同一份数据，因此 CCE3 不包含踏板字段。
 
 ## 3. flags 位定义（CCE2/CCE3/CCE4）
@@ -140,7 +142,7 @@ CCE3 只会重复传输同一份数据，因此 CCE3 不包含踏板字段。
 
 仪表用 `0x3A7` 的 CRC 后载荷 byte3（完整 CAN 数据 data[4]）决定液晶显示哪个模式，合法值只有
 `1 Traction、2 Comfort、4 Sport、5 Sport+、6 DSC off、7 Eco pro`。模组把这 3 位
-打包进 `flags`，因此默认 CCE3 包长仍是 20 字节：旧模组把这 3 位留 0，旧固件只测单独的灯位、
+打包进 `flags`，因此CCE3 包长仍是 20 字节：旧模组把这 3 位留 0，旧固件只测单独的灯位、
 会直接忽略它们，两侧都向后兼容。`3` 没有任何液晶渲染，发送端不会产生，接收端
 读到它时按“未上报”处理，不整包丢弃。
 
@@ -208,21 +210,15 @@ cce3_reserved_mode    len=20  43 43 45 33 80 6C 00 44 00 00 00 FF FF 00 01 00 00
 并把驾驶模式读成 0。
 
 异常包（必须被丢弃，不改变任何输出）：长度与 magic 不匹配、magic 未知、开门位含
-bit6/7、挡位不是合法字母、巡航 > 300、挡号 > 9、点火 > 3 且 ≠ 0xFF、`engineRunning`
-> 1 且 ≠ 0xFF、`tyres` 高位非零、`valid` 含 ≥ bit11、`damage` 高位非零。
+bit6/7、挡位不是合法字母、巡航 > 300、挡号 > 9、点火 > 3 且 ≠ 0xFF、`engineRunning` > 1 且 ≠ 0xFF、`tyres` 高位非零、`valid` 含 ≥ bit11、`damage` 高位非零。
 
-## 7. 回退
+## 7. 切换协议或回到 OutGauge
 
-| 想回到 | 操作 |
-|---|---|
-| 只用 OutGauge（无扩展） | 删除 `mods/carcluster_9291408.zip` |
-| CCE2 模组 | 重新安装旧 zip，固件无需改动 |
-| 旧固件和旧分区 | `Migrate-Partition.ps1 -Port COMx -Baseline`，再装回 CCE2 模组 |
-
+完全退出游戏，把旧模组移到 `mods` 目录外备份。只用 OutGauge 时不必重新刷写。要换协议，按[安装手册](START.zh.md#mod)装入一个兼容版本，重新启动游戏。先确认固件支持该版本，特别是 CCE4。仅为切换模组不要恢复整板镜像或改动分区。
 
 ## 8. 车型与信号采样基线
 
-2026-12-14 只读核对本机 Steam 安装目录 `steamapps/common/BeamNG.drive` 下的游戏 Lua 和 `content/vehicles/*.zip`。本机 Bin64/BeamNG.drive.x64.exe 与历史实机记录版本均为 0.40.6.0.312033，`logs/beamng-community-live-reload.log` 仅能证实 OutGauge 与 CCE1 同端口。下表是本机车型配置静态样本和**预期**输入，无新游戏运行或台架实测。回归使用合成的 Vehicle Lua 表，车型名和配置仅用于区分测试场景。
+以下样本来自 2026-12-14 对 BeamNG.drive 0.40.6.0.312033 车辆配置和 Lua 的静态分析，表示**预期输入**。回归测试使用模拟的 Vehicle Lua 表，不代表各车型已完成游戏或台架实测。
 
 | 原始资料 | 可核对部件 | 对应离线预期 |
 |---|---|---|

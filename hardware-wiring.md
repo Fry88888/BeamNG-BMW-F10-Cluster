@@ -1,10 +1,14 @@
-# 硬件接线核验
+# 9291408-01 台架接线
 
-## 实物
+[首页](README.md) · [English](docs/WIRING.en.md) · [接好后刷写和配网](docs/START.zh.md)
 
-- 仪表铭牌为 Johnson Controls `9291408-01`，同标 `2339297-06` 和 `258115 11`。该件号资料对应 BMW F10 标准仪表。表底由操作者确认是 260 km/h、8,000 rpm。[同牌号拆车件](https://eurofrance.de/tacho-kombiinstrument-bmw-5-9291408-01-2339297-06-johnson.html) · [F10 标准仪表资料](https://www.msmotor.com.my/bm/products/bmw-f10-instrument-cluster-9291408-01-used-original-parts)
-- ESP32 实物为 30 针 USB-C 开发板，排针丝印与项目所需 GPIO 对应，Windows 已识别 CH340。
-- CAN 模块实物可见 MCP2515、标为 `8.000` 的晶振、J4 的 SPI 排针以及 J3 的 H/L 标记。收发器字样以板上实物为准，按提供的 TJA1050 型号评估电气兼容性。J1 的 120 Ω 终端连接用万用表在断电时核对。
+> 只用于独立台架。接线、拔插跳线和测电阻前，断开 12 V 与 USB。不要把 12 V 接到开发板或 CAN 模块。针号、供电或逻辑电平有一项没确认，就先别上电。
+
+## 先认硬件
+
+- **仪表**。测试件铭牌是 Johnson Controls `9291408-01`，同一标签还印有 `2339297-06` 和 `258115 11`。表底为 260 km/h、8,000 rpm。这些是同一块表的标记。
+- **开发板**。本项目用 30 针 USB-C ESP32，4 MB Flash，CH340 串口。接线看 GPIO 编号，不按排针位置数。
+- **CAN 模块**。MCP2515 晶振标记 `8.000`（8 MHz）。检查收发器型号和电平转换电路，别只看板子的商品名。
 
 ## ESP32 与 MCP2515 的信号对应
 
@@ -21,7 +25,7 @@
 
 ## BMW F10 上游针号参考
 
-以下为 CarCluster 的官方针号表。仪表实物插合面和模压针号，以及 12 V 电源输出与极性由操作者确认。仪表插座插合面是线束插头插入的那一面。从线束插头的出线面观察时，须按其实际模压编号追线，不能把另一面同一视觉位置当作同一针。当前未获得可验证该仪表视角的插座照片，因此不绘制物理针位图。[CarCluster BMW F 接线文档](https://github.com/r00li/CarCluster/blob/main/Misc/README_WIRING_BMW_F.md)
+下表来自上游 CarCluster。先核对实物模压针号、供电极性与电压。仪表插座插合面是线束插头插入的那一面。从线束插头的出线面观察时，须按其实际模压编号追线，不能把另一面同一视觉位置当作同一针。表中数字是针号，不代表排列顺序。[CarCluster BMW F 接线文档](https://github.com/r00li/CarCluster/blob/main/Misc/README_WIRING_BMW_F.md)
 
 | 上游仪表针号 | 信号 |
 | --- | --- |
@@ -33,6 +37,8 @@
 | 4、5 | 可选外界温度传感器，首次验收留空 |
 
 仪表电源负极与 CAN 模块地、ESP32 地共参考。12 V 正极只进入仪表供电及唤醒回路。所有连接在断电时完成。台架 12 V 支路使用有短路保护的供电，电源端加合适的串联保险，使用能固定、绝缘并适配针脚的端子。松动的单根杜邦端子不适合仪表的 12 V 供电连接。
+
+下图只说明电源回路和总线，省略 SPI 电平转换。仅当开发板文档确认 VIN 在 USB 供电时能提供模块所需的 5 V 和电流，才采用图示 VIN 接法。
 
 ```text
 电脑 USB ──USB 线── ESP32
@@ -49,3 +55,5 @@ CAN 模块 L ──────────────────────�
 仪表的供电回路直接返回 12 V 电源负极。新增共地线给 CAN 两端提供共同的电压参考。断电后，在 CAN 模块 GND 与仍连接仪表 7/8 的线束负极接线点之间测量，应接近表笔短接读数。
 
 CAN-H 对 CAN-H、CAN-L 对 CAN-L，台架两端各有一个 120 Ω 终端时，断电测两线间应约为 60 Ω。先单独测仪表 H/L 与模块 H/L，核对模块 J1 插拔前后的阻值，确认哪一端已有终端，再确定跳线处理。
+
+刷写时请按[安装手册](docs/START.zh.md)暂时断开 D2–INT。[ESP32 启动模式说明](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)解释了 GPIO2 对进入下载模式的影响。

@@ -1,8 +1,18 @@
 # Five things to try on the F10 bench
 
-[Home](../README.en.md) · [Windows setup](START.en.md) · [中文](WORKSHOP.zh.md)
+[Home](../README.en.md) · [Windows setup](START.en.md) · [中文](WORKSHOP.zh.md) · [Lamp results](FEATURES.en.md) · [Music and replay](SHOW.en.md)
 
 Use the ESP32 dashboard at `/bench`. The offline preview cannot move the physical needles. Screenshots below use the project UI with test inputs. Save a photo of your settings before you change them.
+
+## Hold one needle steady
+
+With the game sending data, change just 油量 % (fuel) to 50. Look for 手动 1 / 6. Accelerate in the game. Speed and RPM follow the car while fuel stays at half. Tap 手动 next to fuel to release it. The top button 全部跟随游戏 releases all six channels.
+
+| Sport+ with simulated game input | Eco Pro with only drive mode pinned |
+| --- | --- |
+| ![Sport+](assets/sport-plus.png) | ![Eco Pro](assets/eco-pro.png) |
+
+The mode strip controls only drive mode. Select 游戏联动 there to release the mode while leaving other manual overrides in place.
 
 ## 1. Check three points in 12 seconds
 
