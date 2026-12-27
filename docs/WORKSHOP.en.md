@@ -46,6 +46,8 @@ Raise the indicated RPM from 5900 to 6100. Once active, this rule stays active a
 
 For a different shift point in each car, remove the fixed rule and check 按红线提示换挡 under 仪表设置. Click 保存驾驶联动 and inspect the threshold under 车辆信号.
 
+**Want a light on the cluster too?** Under 自动灯光与触发点, find 换挡提示. Change 不联动 (unassigned) to a lamp you have tested on your cluster and click 保存灯光设置. With no target assigned, the shift cue appears only on the dashboard.
+
 ![Driving options](assets/drive-options.png)
 
 A valid 7000 rpm redline gives a 6650 rpm cue. Unsupported powertrains, missing redlines or a cue beyond the dial range use the configured fixed fallback. Zero disables that fallback. The cue does not change gears.

@@ -8,7 +8,7 @@ Drive a BMW F10 instrument cluster from BeamNG.drive. An ESP32 on your desk rece
 
 [![Panorama dashboard in Comfort mode](docs/assets/comfort.png)](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/)
 
-*Dashboard screenshot with simulated inputs.* [Try it in your browser](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/). Select **Sport+**, then drag the speed slider. Speed stays where you set it while RPM keeps changing. Click **手动** beside speed to release it. No hardware required.
+*Dashboard screenshot with simulated inputs.* [Try it in your browser](https://fry88888.github.io/BeamNG-BMW-F10-Cluster/). Select **Sport+**, then drag the speed slider. Speed stays where you set it while RPM keeps changing. Click **手动** beside speed to release it. The online demo simulates the six controls and themes only. Bench shows and device settings require an ESP32.
 
 ## Check the part number first
 
@@ -23,12 +23,25 @@ The reference bench pairs a **Johnson Controls 9291408-01** cluster (260 km/h, 8
 
 [Daily 2026-12-18 release and checksums](https://github.com/Fry88888/BeamNG-BMW-F10-Cluster/releases/tag/daily-2026-12-18) · [Build from source](docs/DEVELOPMENT.md)
 
-## Give the needles a workout
+## What follows the car?
 
-Before opening the game, visit `/bench` on the ESP32. Choose **仪表演示 → 模拟驾驶** for a 14-second run through startup, shifts, braking and shutdown. Once the needles respond, set up OutGauge. You can close the browser while driving.
+Daily reads the basic gauges from OutGauge. Extra signals depend on the mod and the vehicle.
 
-- [Replay a shift or drive the needles with a song](docs/SHOW.en.md)
-- [Calibrate the fuel gauge and set a shift light](docs/WORKSHOP.en.md)
-- [See which warnings appeared on the test cluster](docs/FEATURES.en.md)
+- **Dials and LCD** — Speed, RPM, fuel and oil temperature, plus coolant on the LCD. Show P/R/N/D/S/M with gear numbers when available, or hide the gear. Modes include Traction, Comfort, Sport, Sport+, DSC OFF and Eco Pro.
+- **Ignition and lights** — Distinguish ignition on, running, coasting with the engine off and power off. Enable standby, a wake-up check and fading day/night backlighting. Track position lights, low/high beams, fog lights, indicators, hazards and handbrake. On signal loss, speed and RPM drop to zero and the backlight fades.
+- **Driver aids** — See ABS, ESC and TCS intervention, DSC off, cruise status and set speed. Set a shift cue at a fixed RPM or 95% of a petrol or diesel engine’s redline. Assign a lamp for a physical cue. Auto Hold can follow the car or simulate a hold at a stop with the brake applied.
+- **Vehicle status** — Check four doors, hood, trunk and punctures at each wheel. CCE4 reports powertrain, transmission and redline. Enable seven experimental alerts individually for engine, lubrication/oil temperature, charging, coolant, brakes/overheating, steering and DSC. Missing fault signals are marked unknown.
+
+## What can I do on the ESP32 dashboard?
+
+Open `/bench` on the ESP32 and choose **仪表演示 → 模拟驾驶** to see startup, shifts, braking and shutdown without launching the game.
+
+- **[Mix manual and live inputs](docs/WORKSHOP.en.md)** — Pin speed, RPM, oil temperature, fuel, gear or mode individually, take over all six or release them together. Panorama has four color schemes, optional animation and resettable speed, RPM and oil temperature peaks.
+- **Calibrate and assign lamps** — Tune scales, corrections, smoothing, refresh rate and RPM encoding. Calibrate empty, half and full on each fuel sender. Remap 17 signal sources and add up to 12 speed or RPM rules for steady or flashing lights.
+- **[Bench shows](docs/SHOW.en.md)** — Run a lamp check, classic/synchronized/staggered sweep, three-point check, 14-second drive or up to 10 seconds of replay. Drive the needles from local audio in stereo or mirror mode. Try the classic Christmas tree, music-reactive lights or built-in choreography.
+- **Manual checks** — Toggle lamps and import or export test results. Airbag, seat belt and ACC messages are manual tests only. Try BC button presses, language and units, left-indicator A/B and cruise lamp tests, or clearing a transmission message. Muting indicators hides the arrows too. Experiments include the EfficientDynamics coasting display, startup warning suppression and six keep-alive frames.
+- **Diagnostics and maintenance** — Compare live inputs, overrides and output targets. Inspect CAN errors and fuel replies. Set up Wi-Fi, save and transfer settings, back up and restore over USB, update over Wi-Fi or roll back.
+
+**[Bench results and limits](docs/FEATURES.en.md)** — One 9291408-01 responded to game input, displayed coolant temperature and underwent static fuel checks. In one test the needle stayed at full when the input dropped to half. Of 42 historical lamp checks, 34 produced a lamp or LCD response, six produced none and two went unrecorded. Door and wheel graphics, the cruise lamp, Chinese LCD text and new fault mappings still need physical checks. No numerical tire pressures, game clock or outside temperature sync.
 
 Built on [r00li/CarCluster](https://github.com/r00li/CarCluster). Thanks to r00li for the cluster drivers. [GPLv3](LICENSE) · [Third-party licenses and credits](THIRD_PARTY_NOTICES.md)
